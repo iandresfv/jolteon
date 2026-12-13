@@ -246,7 +246,7 @@ namespace jolteon::fit
 
     std::string ValueFormatter::operator()(double number) const
     {
-        return std::format("{}", number);
+        return exact_floats ? std::format("{:.17g}", number) : std::format("{}", number);
     }
 
     std::string ValueFormatter::operator()(const std::string & text) const
@@ -282,5 +282,10 @@ namespace jolteon::fit
     std::string format_value(const Value & value)
     {
         return std::visit(ValueFormatter{}, value);
+    }
+
+    std::string canonical_value(const Value & value)
+    {
+        return std::visit(ValueFormatter{.exact_floats = true}, value);
     }
 }

@@ -210,3 +210,16 @@ TEST(FormatValue, WritesEveryAlternative)
     EXPECT_EQ(format_value(Value{Bytes{bytes({0x0A, 0xFF})}}), "0x0aff");
     EXPECT_EQ(format_value(Value{Array{std::uint64_t{1}, Absent{}, std::int64_t{-3}}}), "[1,-,-3]");
 }
+
+TEST(CanonicalValue, WritesFloatsWithSeventeenSignificantDigits)
+{
+    EXPECT_EQ(jolteon::fit::canonical_value(Value{0.1}), "0.10000000000000001");
+    EXPECT_EQ(jolteon::fit::canonical_value(Value{1.5}), "1.5");
+    EXPECT_EQ(jolteon::fit::canonical_value(Value{Array{0.25, Absent{}}}), "[0.25,-]");
+}
+
+TEST(CanonicalValue, WritesEverythingElseAsTheDumpDoes)
+{
+    EXPECT_EQ(jolteon::fit::canonical_value(unsigned_value(7)), "7");
+    EXPECT_EQ(jolteon::fit::canonical_value(Value{std::string{"a|b"}}), R"("a|b")");
+}

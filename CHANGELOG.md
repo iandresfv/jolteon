@@ -3,6 +3,17 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+- A FIT file decoder written from the byte level: file headers, definition and data messages
+  in both byte orders, every base type with its invalid value, arrays and strings, compressed
+  timestamps, developer fields kept as raw bytes, chained files, and the header and file CRCs.
+  Messages the program does not know are kept and printed by number. A malformed file is
+  reported with a named error and the byte offset where it stops making sense.
+- `jolteon check FILE...` reports whether each file decodes, or its error and offset, and exits
+  with 1 if any file fails.
+- `jolteon dump FILE` prints every message and field; `--message N` and `--limit N` narrow it,
+  and `--canonical` prints one stable line per message for comparison with other decoders.
+
 ## [0.1.0] - 2026-12-13
 
 ### Added

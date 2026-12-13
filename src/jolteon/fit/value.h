@@ -32,6 +32,8 @@ namespace jolteon::fit
 
     struct ValueFormatter
     {
+        bool exact_floats{};
+
         std::string operator()(const Absent & absent) const;
         std::string operator()(std::int64_t number) const;
         std::string operator()(std::uint64_t number) const;
@@ -42,4 +44,5 @@ namespace jolteon::fit
     };
 
     [[nodiscard]] std::string format_value(const Value & value);
+    [[nodiscard]] std::string canonical_value(const Value & value);
 }

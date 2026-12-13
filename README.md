@@ -267,8 +267,8 @@ sequenceDiagram
 
 ## Metrics
 
-Each one is a pure function of the recorded samples and a few athlete values, with its
-definition written next to its tests.
+Each one is a pure function of the recorded samples and a few athlete values. The exact
+definitions, thresholds and defaults are in [`docs/metrics.md`](docs/metrics.md).
 
 | Metric | In one line |
 |---|---|
@@ -277,8 +277,10 @@ definition written next to its tests.
 | Splits | Boundaries every kilometre, with the crossing time interpolated between samples |
 | Time in zones | Active time attributed to five heart rate zones |
 | Best efforts | Shortest time over each standard distance, found with a sliding window |
+| Peak averages | Highest time-weighted heart rate and power over 1, 5 and 20 minutes |
 | Aerobic decoupling | How much speed per heartbeat drops from the first half to the second |
 | Training load | Banister's training impulse from heart rate reserve |
+| Training log | Weekly totals and load, and the last 7 days' load against the last 28 days' |
 
 The watch's own totals are read from the file and shown beside the computed ones.
 

@@ -1,4 +1,5 @@
 add_library(jolteon_library STATIC
+    activity_library.cpp
     find_activities.cpp
     read_activity.cpp
     read_file.cpp

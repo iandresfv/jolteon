@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -n "$staged" ] || exit 0
+
+refused=$(printf '%s\n' "$staged" \
+    | grep -E '(\.(fit|FIT|zip|ZIP)$|^data/|(^|/)\.env($|\.))' \
+    | grep -v -E '^(tests/fixtures|examples)/.*\.(fit|zip)$' || true)
+if [ -n "$refused" ]; then
+    echo "pre-commit: refusing personal data or secrets outside tests/fixtures/ and examples/:" >&2
+    printf '  %s\n' $refused >&2
+    exit 1
+fi
+
+sources=$(printf '%s\n' "$staged" | grep -E '\.(h|cpp)$' || true)
+[ -n "$sources" ] || exit 0
+if ! command -v clang-format >/dev/null 2>&1; then
+    echo "pre-commit: clang-format not found, format check skipped (make docker-check runs it)" >&2
+    exit 0
+fi
+printf '%s\n' $sources | xargs clang-format --dry-run --Werror

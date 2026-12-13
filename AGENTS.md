@@ -51,8 +51,8 @@ src/jolteon/
   metrics/      totals, splits, zones, best efforts, load, the training log
   library/      finding, reading and storing activity files
   garmin/       HTTP port and adapter, Personal API client, ZIP extraction, sync
-apps/jolteon/  the command line — a composition root only
-tests/          unit tests mirroring src/jolteon/, the FIT builder, fixtures
+apps/jolteon/  the command line: main.cpp, and one function per command in cli/
+tests/          unit tests mirroring src/jolteon/ and apps/jolteon/cli/, the FIT builder, fixtures
 examples/       one synthetic activity and the commands that read it
 fuzz/           the decoder's fuzz target
 tools/          repository checks and the script that asks the reference decoder for a dump
@@ -65,13 +65,17 @@ A directory appears when its milestone lands. One CMake library per directory un
 are:
 
 ```
-fit → support                     metrics → activity
+fit → support                     metrics → activity, support
 activity → fit, profile, support  library → fit, activity
 garmin → support, library         support, profile → nothing
 ```
 
-`apps/jolteon` parses arguments, builds the adapters, calls the modules and prints. Logic that
-deserves a test does not live there.
+The command line is two parts. Each command is a function in `apps/jolteon/cli/` (the
+`jolteon_cli` library, which may use every module): it takes its options and the output and
+error streams, prints, and returns the exit code (0, 1 for a failure, 2 for a usage error). Its
+tests are in `tests/cli/`. `apps/jolteon/main.cpp` declares the options, builds the adapters
+and calls one command; nothing in it needs a test. Logic about the data belongs to a module,
+not to a command.
 
 ## Conventions
 
@@ -114,7 +118,8 @@ deserves a test does not live there.
 - Decoder tests build their input with the FIT builder, so the bytes under test are stated in
   the test.
 - A metric test computes its expected value by hand, in the test, from a small activity.
-- No sleeps, no real clocks, no network.
+- No sleeps, no real clocks, no outside network. The curl adapter's test talks to a server the
+  test itself starts on the loopback interface; everything else uses the scripted fake.
 
 ### Commits
 
@@ -140,8 +145,8 @@ someone reading the release page. A pull request with nothing user-visible carri
 1. Branch from an up-to-date `main`. A milestone is developed on one branch as a series of small
    commits.
 2. Open the pull request with the template: what, why, how to verify.
-3. CI must pass. Required checks: `lint`, `build-test`, `sanitizers`, `commits`, `changelog`,
-   `no-personal-data`, plus the checks later milestones add.
+3. CI must pass. Required checks: `lint`, `build-test`, `sanitizers`, `reference`, `commits`,
+   `changelog`, `core-purity`, `no-personal-data`.
 4. **Rebase and merge.** Each commit lands on `main` unchanged, so history stays linear and
    every commit on `main` has passed the gate. Squash and merge commits are disabled.
 
@@ -165,11 +170,13 @@ Versions follow [SemVer](https://semver.org/): `0.y.0` per milestone.
 | `make check` | Format check, core includes, build, static analysis, tests, sanitizer tests (**the gate**) |
 | `make docker-check` | The same gate inside the reference toolchain image |
 | `make dev-image` | Build the reference toolchain image |
-| `make dev-shell` | Open a shell in that image with the repository mounted |
+| `make dev-shell` | Open a shell in that image with the repository mounted, and `.env` if it exists |
+| `make configure` | Configure the default preset |
 | `make build` / `make test` | Build and test the default preset |
 | `make fixtures` | Regenerate the synthetic FIT files under `tests/fixtures/` |
 | `make example` | Regenerate the synthetic example activity `examples/morning-run.fit` |
 | `make fmt` | Apply clang-format |
+| `make fmt-check` | Check the formatting without changing a file |
 | `make purity` | Check that the core includes only the standard library and the modules it may use |
 | `make lint` | Run clang-tidy |
 | `make asan` | Build and test with the address and undefined-behaviour sanitizers |
@@ -178,6 +185,8 @@ Versions follow [SemVer](https://semver.org/): `0.y.0` per milestone.
 | `make reference-check` | Compare the canonical dump with Garmin's reference decoder over `DIR` (default `tests/fixtures`) |
 | `make fuzz` | Run the decoder's fuzz target for `FUZZ_SECONDS` (default 60), seeded with the fixtures |
 | `make hooks` | Install the git hooks |
+| `make tools` | Fail with a clear message when a required tool is missing |
+| `make clean` | Remove every build tree |
 
 A target is added to this table in the commit that adds it to the Makefile.
 
@@ -196,6 +205,8 @@ A target is added to this table in the commit that adds it to the Makefile.
 - **`sync` downloads little and slowly.** One request at a time, a pause between downloads, a
   small default limit. The service publishes no rate limits, so the client is deliberately
   polite.
+- **`sync` does not download an activity exported by hand.** A file named `<id>_ACTIVITY.fit`,
+  as Garmin Connect names an export, counts as that activity wherever it is in the folder.
 - **The API key is not a command-line option.** It comes from the environment or a file, so it
   stays out of shell history and process lists.
 - **The fixtures look fake.** They are: generated from a fixed seed on made-up coordinates.

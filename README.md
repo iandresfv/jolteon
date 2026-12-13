@@ -4,9 +4,6 @@ A training-data tool in modern C++23. It decodes the activity files a sports wat
 by byte, turns them into typed activities, and computes training metrics from the recorded
 samples: splits, time in heart rate zones, best efforts, training load.
 
-> **Work in progress.** The [status table](#status) says what exists today. The rest of this
-> page describes the design the milestones implement.
-
 ## Contents
 
 - [Why](#why)
@@ -225,11 +222,12 @@ them.
 The decoder, the model and the metrics take bytes and values and return values. They open no
 file, make no request and read no clock, so every rule in them is tested with data built inside
 the test. Files and the network live in two small modules at the edge; the network sits behind
-one interface, replaced by a scripted fake in tests.
+one interface, replaced by a scripted fake in tests. Each command is a function of its own,
+tested by what it prints ([ADR-0013](docs/adr/0013-commands-are-a-tested-library.md)).
 
 ```mermaid
 flowchart TB
-    app["apps/jolteon<br/>arguments, composition, printing"]
+    app["apps/jolteon<br/>arguments, commands, printing"]
     subgraph edges["Edges: files and network"]
         library["library<br/>find, read, store files"]
         garmin["garmin<br/>HttpClient port, API client, sync"]
@@ -244,6 +242,8 @@ flowchart TB
     app --> garmin
     app --> library
     app --> metrics
+    app --> activity
+    app --> fit
     garmin --> library
     library --> activity
     library --> fit
@@ -363,6 +363,7 @@ and the cost.
 - **`make check` is the contract**, locally and in CI ([ADR-0008](docs/adr/0008-quality-gates.md)).
 - **Personal data never enters the repository** ([ADR-0009](docs/adr/0009-personal-data-stays-out.md)).
 - **Metrics are pure functions with written definitions** ([ADR-0012](docs/adr/0012-metrics-as-pure-functions.md)).
+- **Commands are a tested library**; `main` only puts the pieces together ([ADR-0013](docs/adr/0013-commands-are-a-tested-library.md)).
 
 ## Tech stack
 
@@ -374,7 +375,7 @@ and the cost.
 | Tests | GoogleTest | Unit tests; inputs built in the test |
 | Analysis | clang-format, clang-tidy, ASan, UBSan, libFuzzer | The gate |
 | Command line | CLI11 | Subcommands and options |
-| Network | libcurl, nlohmann/json, libzip | Inside the sync adapter only |
+| Network | libcurl, nlohmann/json, libzip | Inside the `garmin` module only |
 | CI | GitHub Actions | The same gate, in the same image |
 
 ## Building and testing
@@ -417,7 +418,7 @@ example folders. The API key is read from the environment or a file and never wr
   not decoded yet; their bytes are preserved.
 - The metrics are arithmetic over recorded samples. They are not medical advice.
 - `sync` works with the account owner's own Personal API key and nothing else.
-- Nothing here is deployed. The repository is the product.
+- Nothing here is deployed. It runs on one's own machine, over one's own files.
 
 FIT is a protocol by Garmin. This project is not affiliated with or endorsed by Garmin, and
 contains no code or files from Garmin's SDK. The name is borrowed from a Pokémon; this project is

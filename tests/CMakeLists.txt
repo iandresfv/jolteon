@@ -2,6 +2,8 @@ find_package(GTest REQUIRED)
 include(GoogleTest)
 
 add_executable(jolteon_tests
+    activity/builder_test.cpp
+    activity/fields_test.cpp
     cli/check_test.cpp
     cli/dump_test.cpp
     fit/base_type_test.cpp
@@ -27,6 +29,7 @@ target_compile_definitions(jolteon_tests PRIVATE
     JOLTEON_FIXTURES_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures"
 )
 target_link_libraries(jolteon_tests PRIVATE
+    jolteon_activity
     jolteon_cli
     jolteon_fit
     jolteon_library

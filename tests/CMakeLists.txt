@@ -3,6 +3,7 @@ include(GoogleTest)
 
 add_executable(jolteon_tests
     fit/base_type_test.cpp
+    fit/decoder_test.cpp
     fit/definition_test.cpp
     fit/header_test.cpp
     fit/record_header_test.cpp

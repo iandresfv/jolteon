@@ -20,6 +20,7 @@
 #include "jolteon/cli/records.h"
 #include "jolteon/cli/splits.h"
 #include "jolteon/cli/summary.h"
+#include "jolteon/cli/training_log.h"
 #include "jolteon/cli/zones.h"
 #include "jolteon/metrics/splits.h"
 #include "jolteon/support/version.h"
@@ -113,6 +114,15 @@ namespace
         zones->add_option("file", zones_path, "FIT activity file")->required();
         add_athlete_options(*zones, zones_athlete);
 
+        std::filesystem::path log_directory{};
+        jolteon::cli::LogOptions log_options{};
+        auto * log = app.add_subcommand(
+            "log", "Print the weekly training log of every activity under a folder");
+        log->add_option("folder", log_directory, "Folder searched for FIT files, recursively")
+            ->required();
+        log->add_option("--weeks", log_options.weeks, "Print the last N weeks (default 12)");
+        add_athlete_options(*log, log_options.athlete);
+
         try
         {
             app.parse(argc, argv);
@@ -159,6 +169,10 @@ namespace
         if(zones->parsed())
         {
             return jolteon::cli::zones(zones_path, zones_athlete, std::cout, std::cerr);
+        }
+        if(log->parsed())
+        {
+            return jolteon::cli::training_log(log_directory, log_options, std::cout, std::cerr);
         }
         std::print("{}", app.help());
         return jolteon::cli::exit_success;

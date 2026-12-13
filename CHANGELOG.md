@@ -12,7 +12,12 @@ All notable changes to this project are documented here. Format: [Keep a Changel
   with its time, pace, heart rate and climb. `jolteon best FILE` prints the fastest time over
   400 m, 1 km, 1 mile, 5 km, 10 km, half marathon and marathon, and the highest average heart
   rate and power over 1, 5 and 20 minutes.
-- Athlete values for zones and load come from `--max-hr`, `--rest-hr` and `--sex`, or from a
+- `jolteon log FOLDER` reads every FIT file under a folder and prints a weekly training log:
+  per ISO week on the watch's local calendar, the number of activities, distance, active time
+  and load, the last 12 weeks by default (`--weeks`). It ends with the 7-day and 28-day load as
+  of the last activity and their ratio. Files that cannot be read are reported and skipped, and
+  the same activity found twice is counted once.
+- Athlete values for zones, load and the log come from `--max-hr`, `--rest-hr` and `--sex`, or from a
   file of `key = value` lines given with `--athlete` (default `data/athlete.conf`); flags win
   over the file.
 

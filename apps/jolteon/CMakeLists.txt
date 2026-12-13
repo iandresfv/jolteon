@@ -12,6 +12,7 @@ add_library(jolteon_cli STATIC
     cli/records.cpp
     cli/splits.cpp
     cli/summary.cpp
+    cli/training_log.cpp
     cli/zones.cpp
 )
 target_include_directories(jolteon_cli PUBLIC ${PROJECT_SOURCE_DIR}/apps)

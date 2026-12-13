@@ -6,7 +6,7 @@ FUZZ_SECONDS ?= 60
 REQUIRED_TOOLS = cmake ninja ctest g++ clang++ clang-format clang-tidy
 CXX_SOURCES = git ls-files -z --cached --others --exclude-standard -- '*.h' '*.cpp'
 
-.PHONY: help tools configure build test fixtures fmt fmt-check purity lint asan fuzz hooks check clean dev-image dev-shell docker-check
+.PHONY: help tools configure build test fixtures fmt fmt-check purity lint asan coverage fuzz hooks check clean dev-image dev-shell docker-check
 
 help: ## List every target
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-18s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -45,6 +45,13 @@ asan: tools ## Build and test with the address and undefined-behaviour sanitizer
 	cmake --preset asan
 	cmake --build --preset asan
 	ctest --preset asan
+
+coverage: tools ## Run the tests with coverage instrumentation and print line coverage of src/jolteon
+	cmake --preset coverage
+	cmake --build --preset coverage
+	find build/coverage -name '*.gcda' -delete
+	ctest --preset coverage
+	gcovr --root . --filter 'src/jolteon/' --exclude-throw-branches --print-summary build/coverage
 
 fuzz: tools ## Run the decoder's fuzz target, seeded with the fixtures (FUZZ_SECONDS, default 60)
 	cmake --preset fuzz

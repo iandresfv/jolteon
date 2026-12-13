@@ -5,6 +5,7 @@ add_executable(jolteon_tests
     cli/check_test.cpp
     cli/dump_test.cpp
     fit/base_type_test.cpp
+    fit/decode_error_test.cpp
     fit/decoder_test.cpp
     fit/definition_test.cpp
     fit/header_test.cpp

@@ -19,6 +19,7 @@ add_executable(jolteon_tests
     support/byte_reader_test.cpp
     support/crc16_test.cpp
     support/fit_time_test.cpp
+    support/table_test.cpp
     support/units_test.cpp
     support/fit_builder.cpp
     support/fixtures.cpp

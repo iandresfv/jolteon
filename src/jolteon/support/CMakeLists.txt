@@ -2,6 +2,7 @@ add_library(jolteon_support STATIC
     byte_reader.cpp
     crc16.cpp
     fit_time.cpp
+    table.cpp
     units.cpp
     version.cpp
 )

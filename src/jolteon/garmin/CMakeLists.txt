@@ -6,6 +6,7 @@ add_library(jolteon_garmin STATIC
     curl_http_client.cpp
     http.cpp
     personal_api.cpp
+    sync.cpp
     unzip.cpp
 )
 target_include_directories(jolteon_garmin PUBLIC ${PROJECT_SOURCE_DIR}/src)

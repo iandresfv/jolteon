@@ -2,7 +2,9 @@ find_package(GTest REQUIRED)
 include(GoogleTest)
 
 add_executable(jolteon_tests
+    fit/base_type_test.cpp
     fit/header_test.cpp
+    fit/value_test.cpp
     support/byte_reader_test.cpp
     support/crc16_test.cpp
     support/fit_builder.cpp

@@ -1,23 +1,47 @@
+#include <cstdint>
 #include <cstdio>
 #include <exception>
 #include <filesystem>
 #include <iostream>
+#include <limits>
 #include <print>
 #include <string>
 #include <vector>
 
 #include <CLI/CLI.hpp>
 
+#include "jolteon/cli/athlete.h"
 #include "jolteon/cli/check.h"
 #include "jolteon/cli/dump.h"
 #include "jolteon/cli/exit_code.h"
 #include "jolteon/cli/info.h"
 #include "jolteon/cli/laps.h"
 #include "jolteon/cli/records.h"
+#include "jolteon/cli/summary.h"
+#include "jolteon/cli/zones.h"
 #include "jolteon/support/version.h"
 
 namespace
 {
+    constexpr int highest_heart_rate_bpm{std::numeric_limits<std::uint8_t>::max()};
+
+    void add_athlete_options(CLI::App & command, jolteon::cli::AthleteOptions & options)
+    {
+        command
+            .add_option("--max-hr", options.max_heart_rate_bpm,
+                        "Maximum heart rate, in beats per minute")
+            ->check(CLI::Range(1, highest_heart_rate_bpm));
+        command
+            .add_option("--rest-hr", options.resting_heart_rate_bpm,
+                        "Resting heart rate, in beats per minute")
+            ->check(CLI::Range(1, highest_heart_rate_bpm));
+        command.add_option("--sex", options.sex, "male or female, for the load formula")
+            ->check(CLI::IsMember({"male", "female"}));
+        command.add_option(
+            "--athlete", options.file,
+            "File of key = value lines: max_hr, rest_hr, sex, zones (default data/athlete.conf)");
+    }
+
     int run(int argc, char ** argv)
     {
         CLI::App app{"Reads the activity files a sports watch writes.", "jolteon"};
@@ -60,6 +84,21 @@ namespace
         records->add_option("--format", records_format, "table or csv")
             ->check(CLI::IsMember({"table", "csv"}));
 
+        std::filesystem::path summary_path{};
+        jolteon::cli::AthleteOptions summary_athlete{};
+        auto * summary = app.add_subcommand(
+            "summary",
+            "Print computed totals next to the watch's, with decoupling and training load");
+        summary->add_option("file", summary_path, "FIT activity file")->required();
+        add_athlete_options(*summary, summary_athlete);
+
+        std::filesystem::path zones_path{};
+        jolteon::cli::AthleteOptions zones_athlete{};
+        auto * zones =
+            app.add_subcommand("zones", "Print the active time spent in each heart rate zone");
+        zones->add_option("file", zones_path, "FIT activity file")->required();
+        add_athlete_options(*zones, zones_athlete);
+
         try
         {
             app.parse(argc, argv);
@@ -90,6 +129,14 @@ namespace
             const auto format = records_format == "csv" ? jolteon::cli::RecordFormat::csv
                                                         : jolteon::cli::RecordFormat::table;
             return jolteon::cli::records(records_path, format, std::cout, std::cerr);
+        }
+        if(summary->parsed())
+        {
+            return jolteon::cli::summary(summary_path, summary_athlete, std::cout, std::cerr);
+        }
+        if(zones->parsed())
+        {
+            return jolteon::cli::zones(zones_path, zones_athlete, std::cout, std::cerr);
         }
         std::print("{}", app.help());
         return jolteon::cli::exit_success;

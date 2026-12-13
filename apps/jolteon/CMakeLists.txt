@@ -1,6 +1,7 @@
 find_package(CLI11 CONFIG REQUIRED)
 
 add_library(jolteon_cli STATIC
+    cli/athlete.cpp
     cli/cells.cpp
     cli/check.cpp
     cli/dump.cpp
@@ -9,10 +10,12 @@ add_library(jolteon_cli STATIC
     cli/load.cpp
     cli/named_value.cpp
     cli/records.cpp
+    cli/summary.cpp
+    cli/zones.cpp
 )
 target_include_directories(jolteon_cli PUBLIC ${PROJECT_SOURCE_DIR}/apps)
 target_link_libraries(jolteon_cli
-    PUBLIC jolteon_activity jolteon_fit jolteon_library jolteon_profile
+    PUBLIC jolteon_activity jolteon_fit jolteon_library jolteon_metrics jolteon_profile jolteon_support
     PRIVATE jolteon_warnings
 )
 

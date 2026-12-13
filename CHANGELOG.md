@@ -3,6 +3,15 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+- `jolteon summary FILE` prints the totals computed from the samples next to the watch's own:
+  distance, active time, elapsed time, pace, average and maximum heart rate, and ascent, plus
+  aerobic decoupling and training load. `jolteon zones FILE` prints the active time spent in
+  each heart rate zone.
+- Athlete values for zones and load come from `--max-hr`, `--rest-hr` and `--sex`, or from a
+  file of `key = value` lines given with `--athlete` (default `data/athlete.conf`); flags win
+  over the file.
+
 ## [0.3.0] - 2026-12-13
 
 ### Added

@@ -6,6 +6,7 @@ add_library(jolteon_metrics STATIC
     load.cpp
     splits.cpp
     totals.cpp
+    training_log.cpp
     zones.cpp
 )
 target_include_directories(jolteon_metrics PUBLIC ${PROJECT_SOURCE_DIR}/src)

@@ -34,6 +34,7 @@ add_executable(jolteon_tests
     metrics/load_test.cpp
     metrics/splits_test.cpp
     metrics/totals_test.cpp
+    metrics/training_log_test.cpp
     metrics/zones_test.cpp
     profile/profile_test.cpp
     support/byte_reader_test.cpp

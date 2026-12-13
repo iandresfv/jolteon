@@ -19,6 +19,7 @@ WarningsAsErrors: '*'
 HeaderFilterRegex: '/(src|apps|tests|fuzz)/'
 FormatStyle: none
 CheckOptions:
+  misc-include-cleaner.IgnoreHeaders: 'bits/.*'
   misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
   readability-identifier-naming.NamespaceCase: lower_case
   readability-identifier-naming.ClassCase: CamelCase

@@ -24,6 +24,7 @@ add_executable(jolteon_tests
     fit/value_test.cpp
     example_test.cpp
     fixtures_test.cpp
+    library/find_activities_test.cpp
     library/read_activity_test.cpp
     library/read_file_test.cpp
     metrics/athlete_test.cpp

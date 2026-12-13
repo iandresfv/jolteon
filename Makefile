@@ -80,8 +80,8 @@ clean: ## Remove every build tree
 dev-image: ## Build the reference toolchain image
 	docker build --build-arg USER_UID=$$(id -u) --build-arg USER_GID=$$(id -g) --tag $(IMAGE) docker
 
-dev-shell: ## Open a shell in the toolchain image with the repository mounted
-	$(DOCKER_RUN) --interactive --tty $(IMAGE) bash
+dev-shell: ## Open a shell in the toolchain image with the repository mounted (and .env, if present)
+	$(DOCKER_RUN) $(if $(wildcard .env),--env-file .env,) --interactive --tty $(IMAGE) bash
 
 docker-check: ## Run the gate inside the toolchain image
 	$(DOCKER_RUN) $(IMAGE) make check

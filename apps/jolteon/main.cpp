@@ -1,11 +1,15 @@
+#include <chrono>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <exception>
 #include <filesystem>
 #include <iostream>
 #include <limits>
+#include <memory>
 #include <print>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include <CLI/CLI.hpp>
@@ -20,8 +24,10 @@
 #include "jolteon/cli/records.h"
 #include "jolteon/cli/splits.h"
 #include "jolteon/cli/summary.h"
+#include "jolteon/cli/sync.h"
 #include "jolteon/cli/training_log.h"
 #include "jolteon/cli/zones.h"
+#include "jolteon/garmin/curl_http_client.h"
 #include "jolteon/metrics/splits.h"
 #include "jolteon/support/version.h"
 
@@ -123,6 +129,22 @@ namespace
         log->add_option("--weeks", log_options.weeks, "Print the last N weeks (default 12)");
         add_athlete_options(*log, log_options.athlete);
 
+        jolteon::cli::SyncCommandOptions sync_options{};
+        auto * sync = app.add_subcommand(
+            "sync",
+            "Fetch new activities from the Garmin Connect Personal API into a local folder");
+        sync->add_option("--dir", sync_options.directory,
+                         "Library folder (default data/activities)");
+        sync->add_option("--limit", sync_options.limit,
+                         "Download at most N new activities (default 20)");
+        sync->add_option("--since", sync_options.since,
+                         "Only activities from this date on, as YYYY-MM-DD");
+        sync->add_flag(
+            "--full", sync_options.full,
+            "Walk the whole list instead of stopping at the first page with nothing new");
+        sync->add_option("--key-file", sync_options.key_file,
+                         "File holding the API key, read instead of GARMIN_PERSONAL_API_KEY");
+
         try
         {
             app.parse(argc, argv);
@@ -173,6 +195,22 @@ namespace
         if(log->parsed())
         {
             return jolteon::cli::training_log(log_directory, log_options, std::cout, std::cerr);
+        }
+        if(sync->parsed())
+        {
+            const std::string key_variable{jolteon::cli::api_key_variable};
+            const auto key = jolteon::cli::resolve_api_key(sync_options.key_file,
+                                                           std::getenv(key_variable.c_str()));
+            if(!key.has_value())
+            {
+                std::println(std::cerr, "{}", key.error());
+                return jolteon::cli::exit_usage;
+            }
+            return jolteon::cli::sync(
+                sync_options, *key,
+                std::make_unique<jolteon::garmin::CurlHttpClient>(jolteon::garmin::CurlOptions{}),
+                [](std::chrono::milliseconds pause) { std::this_thread::sleep_for(pause); },
+                std::cout, std::cerr);
         }
         std::print("{}", app.help());
         return jolteon::cli::exit_success;

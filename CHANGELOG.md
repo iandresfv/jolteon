@@ -3,6 +3,17 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+- `jolteon sync` fetches new activities from the Garmin Connect Personal API into a local
+  folder (`--dir`, default `data/activities`), stored as `<year>/<start>Z_<id>.fit`. It is
+  incremental: it reads the list newest first and stops at the first page with nothing new
+  (`--full` walks the whole list), so a second run downloads nothing. It downloads at most
+  `--limit` new files (default 20), one at a time with a one-second pause, checks that each
+  download decodes before storing it, and writes each file atomically. `--since DATE` limits the
+  list to activities from that date on. The API key comes from `GARMIN_PERSONAL_API_KEY` or from
+  the file named by `--key-file`, never from the command line.
+- `make dev-shell` passes `.env` to the container when the file exists.
+
 ## [0.4.0] - 2026-12-13
 
 ### Added

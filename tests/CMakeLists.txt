@@ -14,6 +14,7 @@ add_executable(jolteon_tests
     cli/records_test.cpp
     cli/splits_test.cpp
     cli/summary_test.cpp
+    cli/sync_test.cpp
     cli/training_log_test.cpp
     cli/zones_test.cpp
     fit/base_type_test.cpp

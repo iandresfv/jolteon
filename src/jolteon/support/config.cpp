@@ -19,7 +19,7 @@ namespace jolteon::support
 {
     namespace
     {
-        constexpr std::string_view blanks{" \t\r"};
+        constexpr std::string_view blanks{" \t\r\n"};
         constexpr char comment_mark{'#'};
 
         std::string_view without_comment(std::string_view line)

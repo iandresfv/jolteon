@@ -79,6 +79,14 @@ namespace jolteon::activity
             constexpr std::uint8_t stop_disable_all{9};
         }
 
+        namespace activity_field
+        {
+            constexpr std::uint8_t timestamp{253};
+            constexpr std::uint8_t local_timestamp{5};
+        }
+
+        constexpr std::chrono::hours widest_utc_offset{14};
+
         namespace device_info_field
         {
             constexpr std::uint8_t device_index{0};
@@ -320,6 +328,22 @@ namespace jolteon::activity
             std::vector<Pause> pauses{};
         };
 
+        std::optional<std::chrono::seconds> utc_offset_from(const fit::Message & message)
+        {
+            const auto utc = integer_field(message, activity_field::timestamp);
+            const auto local = integer_field(message, activity_field::local_timestamp);
+            if(!utc.has_value() || !local.has_value())
+            {
+                return std::nullopt;
+            }
+            const std::chrono::seconds offset{*local - *utc};
+            if(std::chrono::abs(offset) > widest_utc_offset)
+            {
+                return std::nullopt;
+            }
+            return offset;
+        }
+
         std::optional<std::chrono::sys_seconds> start_of(const Activity & activity)
         {
             if(!activity.sessions.empty() &&
@@ -417,6 +441,9 @@ namespace jolteon::activity
                 break;
             case messages::device_info:
                 add_creator_details(activity.device, message);
+                break;
+            case messages::activity:
+                activity.utc_offset = utc_offset_from(message);
                 break;
             case messages::sport:
                 sport_message_sport = narrow_field<std::uint8_t>(message, sport_field::sport);

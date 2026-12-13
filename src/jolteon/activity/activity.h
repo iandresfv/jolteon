@@ -99,6 +99,7 @@ namespace jolteon::activity
         std::optional<std::uint8_t> sub_sport{};
         std::optional<std::chrono::sys_seconds> start_time{};
         std::optional<std::chrono::sys_seconds> time_created{};
+        std::optional<std::chrono::seconds> utc_offset{};
         Device device{};
         std::vector<Sample> samples{};
         std::vector<Lap> laps{};

@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -286,6 +287,23 @@ TEST(Build, StartsAtTheSessionThenTheFirstSampleThenTheFileCreation)
 
     const auto from_file = built({activity_file_id()});
     EXPECT_EQ(from_file.start_time, from_fit_time(start));
+}
+
+TEST(Build, TakesTheOffsetFromUtcFromTheActivityMessage)
+{
+    const auto behind =
+        built({activity_file_id(),
+               message(34, {{253, std::uint64_t{start}}, {5, std::uint64_t{start - (3 * 3600)}}})});
+    EXPECT_EQ(behind.utc_offset, std::chrono::seconds{-3 * 3600});
+
+    const auto without_local =
+        built({activity_file_id(), message(34, {{253, std::uint64_t{start}}})});
+    EXPECT_FALSE(without_local.utc_offset.has_value());
+
+    const auto implausible = built(
+        {activity_file_id(),
+         message(34, {{253, std::uint64_t{start}}, {5, std::uint64_t{start + (15 * 3600)}}})});
+    EXPECT_FALSE(implausible.utc_offset.has_value());
 }
 
 TEST(Build, CountsEveryMessageByNumber)

@@ -1,4 +1,4 @@
-#include "jolteon/cli/load.h"
+#include "jolteon/library/read_activity.h"
 
 #include <expected>
 #include <filesystem>
@@ -12,14 +12,14 @@
 #include "jolteon/fit/decoder.h"
 #include "jolteon/library/read_file.h"
 
-namespace jolteon::cli
+namespace jolteon::library
 {
-    std::expected<activity::Activity, std::string> load_activity(const std::filesystem::path & path)
+    std::expected<activity::Activity, std::string> read_activity(const std::filesystem::path & path)
     {
-        const auto bytes = library::read_file(path);
+        const auto bytes = read_file(path);
         if(!bytes.has_value())
         {
-            return std::unexpected{library::describe(bytes.error())};
+            return std::unexpected{describe(bytes.error())};
         }
         const auto files = fit::decode(*bytes);
         if(!files.has_value())

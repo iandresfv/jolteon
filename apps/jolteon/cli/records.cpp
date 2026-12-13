@@ -10,7 +10,7 @@
 #include "jolteon/activity/activity.h"
 #include "jolteon/cli/cells.h"
 #include "jolteon/cli/exit_code.h"
-#include "jolteon/cli/load.h"
+#include "jolteon/library/read_activity.h"
 #include "jolteon/support/fit_time.h"
 #include "jolteon/support/table.h"
 
@@ -89,7 +89,7 @@ namespace jolteon::cli
     int records(const std::filesystem::path & path, RecordFormat format, std::ostream & out,
                 std::ostream & err)
     {
-        const auto loaded = load_activity(path);
+        const auto loaded = library::read_activity(path);
         if(!loaded.has_value())
         {
             std::println(err, "{}", loaded.error());

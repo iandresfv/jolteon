@@ -6,8 +6,8 @@
 
 #include "jolteon/activity/activity.h"
 
-namespace jolteon::cli
+namespace jolteon::library
 {
     [[nodiscard]] std::expected<activity::Activity, std::string>
-    load_activity(const std::filesystem::path & path);
+    read_activity(const std::filesystem::path & path);
 }

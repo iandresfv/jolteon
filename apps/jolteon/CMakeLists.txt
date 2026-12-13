@@ -8,7 +8,6 @@ add_library(jolteon_cli STATIC
     cli/dump.cpp
     cli/info.cpp
     cli/laps.cpp
-    cli/load.cpp
     cli/named_value.cpp
     cli/records.cpp
     cli/splits.cpp

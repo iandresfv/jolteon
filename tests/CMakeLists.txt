@@ -10,7 +10,6 @@ add_executable(jolteon_tests
     cli/dump_test.cpp
     cli/info_test.cpp
     cli/laps_test.cpp
-    cli/load_test.cpp
     cli/named_value_test.cpp
     cli/records_test.cpp
     cli/splits_test.cpp
@@ -25,6 +24,7 @@ add_executable(jolteon_tests
     fit/value_test.cpp
     example_test.cpp
     fixtures_test.cpp
+    library/read_activity_test.cpp
     library/read_file_test.cpp
     metrics/athlete_test.cpp
     metrics/decoupling_test.cpp

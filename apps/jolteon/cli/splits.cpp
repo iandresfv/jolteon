@@ -10,7 +10,7 @@
 #include "jolteon/activity/activity.h"
 #include "jolteon/cli/cells.h"
 #include "jolteon/cli/exit_code.h"
-#include "jolteon/cli/load.h"
+#include "jolteon/library/read_activity.h"
 #include "jolteon/metrics/splits.h"
 #include "jolteon/support/table.h"
 #include "jolteon/support/units.h"
@@ -66,7 +66,7 @@ namespace jolteon::cli
                          every_m);
             return exit_usage;
         }
-        const auto loaded = load_activity(path);
+        const auto loaded = library::read_activity(path);
         if(!loaded.has_value())
         {
             std::println(err, "{}", loaded.error());

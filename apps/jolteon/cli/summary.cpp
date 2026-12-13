@@ -12,7 +12,7 @@
 #include "jolteon/cli/athlete.h"
 #include "jolteon/cli/cells.h"
 #include "jolteon/cli/exit_code.h"
-#include "jolteon/cli/load.h"
+#include "jolteon/library/read_activity.h"
 #include "jolteon/metrics/athlete.h"
 #include "jolteon/metrics/decoupling.h"
 #include "jolteon/metrics/load.h"
@@ -76,7 +76,7 @@ namespace jolteon::cli
             std::println(err, "{}", athlete.error());
             return exit_usage;
         }
-        const auto loaded = load_activity(path);
+        const auto loaded = library::read_activity(path);
         if(!loaded.has_value())
         {
             std::println(err, "{}", loaded.error());

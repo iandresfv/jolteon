@@ -1,6 +1,6 @@
 # ADR-0010 — Repository shape
 
-- **Status:** Accepted
+- **Status:** Accepted; the role of `apps/jolteon` is superseded by [ADR-0013](0013-commands-are-a-tested-library.md)
 - **Date:** 2026-12-11
 
 ## Context

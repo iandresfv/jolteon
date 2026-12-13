@@ -1,6 +1,6 @@
 # ADR-0002 — A pure core, I/O at the edges, one port
 
-- **Status:** Accepted
+- **Status:** Accepted; the bullet about the command line is superseded by [ADR-0013](0013-commands-are-a-tested-library.md)
 - **Date:** 2026-12-11
 
 ## Context

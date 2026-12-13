@@ -16,9 +16,10 @@ sources on that date.
 | # | Decision | Status |
 |---|---|---|
 | [0001](0001-cpp23-language-baseline.md) | C++23 as the language baseline | Accepted |
-| [0002](0002-pure-core-io-at-the-edges.md) | A pure core, I/O at the edges, one port | Accepted |
+| [0002](0002-pure-core-io-at-the-edges.md) | A pure core, I/O at the edges, one port | Accepted; partly superseded by 0013 |
 | [0004](0004-expected-failures-are-values.md) | Expected failures are values | Accepted |
-| [0010](0010-repository-shape.md) | Repository shape | Accepted |
+| [0010](0010-repository-shape.md) | Repository shape | Accepted; partly superseded by 0013 |
+| [0013](0013-commands-are-a-tested-library.md) | Commands are a tested library | Accepted |
 
 ## Data
 

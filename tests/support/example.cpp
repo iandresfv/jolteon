@@ -123,7 +123,7 @@ namespace jolteon::test
                     time += pause_s;
                 }
                 time += 1;
-                distance_m += speed_mps;
+                distance_m = std::min(distance_m + speed_mps, total_m);
             }
         }
 

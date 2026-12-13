@@ -4,6 +4,7 @@ AllowShortFunctionsOnASingleLine: Empty
 BreakBeforeBraces: Allman
 ColumnLimit: 100
 ContinuationIndentWidth: 4
+FixNamespaceComments: false
 IncludeBlocks: Regroup
 IncludeCategories:
   - Regex: '^<[a-z_]+>$'

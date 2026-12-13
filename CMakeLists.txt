@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
 find_program(CCACHE_PROGRAM ccache)
 if(CCACHE_PROGRAM)
@@ -28,3 +29,7 @@ target_compile_options(jolteon_warnings INTERFACE
 )
 
 enable_testing()
+
+add_subdirectory(src/jolteon)
+add_subdirectory(apps/jolteon)
+add_subdirectory(tests)

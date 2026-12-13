@@ -26,6 +26,7 @@ add_executable(jolteon_tests
     example_test.cpp
     fixtures_test.cpp
     garmin/curl_http_client_test.cpp
+    garmin/personal_api_test.cpp
     library/find_activities_test.cpp
     library/read_activity_test.cpp
     library/read_file_test.cpp

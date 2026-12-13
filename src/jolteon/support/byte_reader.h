@@ -62,7 +62,7 @@ namespace jolteon::support
                 return std::unexpected{raw.error()};
             }
             std::array<std::byte, sizeof(T)> buffer{};
-            std::ranges::copy(*raw, buffer.begin());
+            std::ranges::copy(raw->template first<sizeof(T)>(), buffer.begin());
             const auto value = std::bit_cast<T>(buffer);
             return is_native(order) ? value : std::byteswap(value);
         }

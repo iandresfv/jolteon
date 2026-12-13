@@ -3,6 +3,8 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-13
+
 ### Added
 - Typed activities built from a file: samples in physical units, laps and sessions as the watch
   recorded them, pauses from timer events, beat-to-beat intervals, the device, and a count of
@@ -59,6 +61,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
   is tracked. Every job runs inside the same toolchain image as local development.
 - Tagged versions publish their changelog section as a GitHub Release.
 
-[Unreleased]: https://github.com/iandresfv/jolteon/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/iandresfv/jolteon/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/iandresfv/jolteon/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/iandresfv/jolteon/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/iandresfv/jolteon/releases/tag/v0.1.0

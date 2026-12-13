@@ -44,51 +44,88 @@ corrupt. Nothing in it is trusted before it is checked, and nothing in it is thr
 |---|---|---|---|
 | M0 — Foundation | Toolchain image, build presets, formatter, static analysis, sanitizers, tests, CI | `v0.1.0` | Done |
 | M1 — FIT decoder | Headers, definitions, every base type, both byte orders, compressed timestamps, CRC checks; `check` and `dump` | `v0.2.0` | Done |
-| M2 — Activities | Typed activities with samples, laps and pauses; `info`, `laps`, `records`; decoder compared with a reference implementation | `v0.3.0` | Planned |
+| M2 — Activities | Typed activities with samples, laps and pauses; `info`, `laps`, `records`; decoder compared with a reference implementation | `v0.3.0` | Done |
 | M3 — Training metrics | Splits, zones, best efforts, decoupling, load, weekly log; `summary`, `splits`, `zones`, `best`, `log` | `v0.4.0` | Planned |
 | M4 — Garmin sync | `sync`: new activities from the Garmin Connect Personal API into a local folder | `v0.5.0` | Planned |
 
 ## Try it
 
 Inside the toolchain image (`make dev-image`, `make dev-shell`, then `make build` and
-`alias jolteon=./build/dev/apps/jolteon/jolteon`), on a synthetic file from `tests/fixtures/`:
+`alias jolteon=./build/dev/apps/jolteon/jolteon`), on the synthetic example in `examples/`:
 
 ```console
-$ jolteon check tests/fixtures/minimal.fit
-tests/fixtures/minimal.fit: valid, 1 file, 6 messages
+$ jolteon info examples/morning-run.fit
+device        development, Synthetic Watch, product 1, software 12.34, serial hidden
+sport         running / street
+start         2026-11-08T07:00:00Z
+samples       1448 (heart rate 1448, position 1448, distance 1448, speed 1448, altitude 1448, cadence 1448, power 0)
+laps          5
+sessions      1
+pauses        1 (0:30 in total)
+beat-to-beat  0 intervals
 
-$ head -c 100 tests/fixtures/minimal.fit > build/truncated.fit
-$ jolteon check build/truncated.fit
-build/truncated.fit: truncated_data at byte 100: the input ends before the data section and file CRC the header declares
+watch totals
+  elapsed         24:37
+  timer           24:07
+  distance        5.00 km
+  avg pace        4:49 /km
+  avg heart rate  150 bpm
+  max heart rate  164 bpm
+  ascent          30 m
+  descent         30 m
+  calories        352 kcal
 
-$ jolteon dump tests/fixtures/minimal.fit --limit 3
-file 1: header_size=14 protocol=2.0 profile=21.223 data_size=169 messages=6
-message 0 local=0 offset=35
-    0 enum    = 4
-    1 uint16  = 255
-    2 uint16  = 1
-    3 uint32z = 12345
-    4 uint32  = 1100000000
-message 21 local=1 offset=64
-  253 uint32  = 1100000000
-    0 enum    = 0
-    1 enum    = 0
-message 20 local=2 offset=98
-  253 uint32  = 1100000000
-    0 sint32  = 11930465
-    1 sint32  = -357913941
-    3 uint8   = 120
-    5 uint32  = 0
-   73 uint32  = 3000
-   78 uint32  = 2600
+messages
+  file_id (0)          1
+  sport (12)           1
+  session (18)         1
+  lap (19)             5
+  record (20)       1448
+  event (21)           4
+  device_info (23)     1
+  activity (34)        1
 
-$ jolteon dump tests/fixtures/minimal.fit --canonical --message 20
-message 20 | 0=11930465 | 1=-357913941 | 3=120 | 5=0 | 73=3000 | 78=2600 | 253=1100000000
-message 20 | 0=11931465 | 1=-357912941 | 3=122 | 5=300 | 73=3000 | 78=2600 | 253=1100000001
-message 20 | 0=11932465 | 1=-357911941 | 3=125 | 5=600 | 73=3000 | 78=2600 | 253=1100000002
+$ jolteon laps examples/morning-run.fit
+lap  start  time  elapsed  distance      pace  avg hr  max hr  cadence  ascent  intensity  trigger
+  1   0:00  5:07     5:07   1.00 km  5:07 /km     137     151       85      12  active     distance
+  2   5:07  4:49     4:49   1.00 km  4:50 /km     150     152       86       3  active     distance
+  3   9:56  4:50     5:20   1.00 km  4:50 /km     151     154       87       6  active     distance
+  4  15:16  4:46     4:46   1.00 km  4:46 /km     152     155       88       9  active     distance
+  5  20:02  4:35     4:35   1.00 km  4:34 /km     161     164       89       0  active     session_end
 ```
 
-Messages and fields print by number for now; names arrive with the activity model.
+`dump` shows one message as the decoder sees it, with names and units, with `--raw` numbers, or
+as the canonical line that is compared with Garmin's reference decoder:
+
+```console
+$ jolteon dump examples/morning-run.fit --message 20 --limit 1
+file 1: header_size=14 protocol=2.0 profile=21.223 data_size=39691 messages=1462
+message 20 (record) local=4 offset=322
+  253 timestamp                 = 2026-11-08T07:00:00Z
+    0 position_lat              = 1.0000000 deg
+    1 position_long             = -30.0000000 deg
+    5 distance                  = 0 m
+   73 enhanced_speed            = 3.24 m/s
+   78 enhanced_altitude         = 20 m
+    3 heart_rate                = 106 bpm
+    4 cadence                   = 84 rpm
+
+$ jolteon dump examples/morning-run.fit --message 20 --limit 1 --canonical
+message 20 | 0=11930465 | 1=-357913941 | 3=106 | 4=84 | 5=0 | 73=3240 | 78=2600 | 253=1163055600
+
+$ tools/reference_check.sh build/dev/apps/jolteon/jolteon /opt/reference/bin/python examples/morning-run.fit
+examples/morning-run.fit: agrees on 1462 messages
+```
+
+A damaged file is reported with the byte where it stops making sense:
+
+```console
+$ head -c 2000 examples/morning-run.fit > build/truncated.fit
+$ jolteon check build/truncated.fit
+build/truncated.fit: truncated_data at byte 2000: the input ends before the data section and file CRC the header declares
+```
+
+`records` prints one row per sample, as a table or as CSV for other tools.
 
 ## Architecture
 

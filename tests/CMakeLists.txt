@@ -21,11 +21,14 @@ add_executable(jolteon_tests
     example_test.cpp
     fixtures_test.cpp
     library/read_file_test.cpp
+    metrics/athlete_test.cpp
     metrics/intervals_test.cpp
     metrics/splits_test.cpp
     metrics/totals_test.cpp
+    metrics/zones_test.cpp
     profile/profile_test.cpp
     support/byte_reader_test.cpp
+    support/config_test.cpp
     support/crc16_test.cpp
     support/fit_time_test.cpp
     support/table_test.cpp

@@ -8,7 +8,7 @@ REFERENCE_PYTHON ?= /opt/reference/bin/python
 REQUIRED_TOOLS = cmake ninja ctest g++ clang++ clang-format clang-tidy
 CXX_SOURCES = git ls-files -z --cached --others --exclude-standard -- '*.h' '*.cpp'
 
-.PHONY: help tools configure build test fixtures example fmt fmt-check purity lint asan coverage reference-check fuzz hooks check clean dev-image dev-shell docker-check
+.PHONY: help tools configure build test fixtures example fmt fmt-check purity lint asan memcheck coverage reference-check fuzz hooks check clean dev-image dev-shell docker-check
 
 help: ## List every target
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-18s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -50,6 +50,10 @@ asan: tools ## Build and test with the address and undefined-behaviour sanitizer
 	cmake --preset asan
 	cmake --build --preset asan
 	ctest --preset asan
+
+memcheck: build ## Run the tests under Valgrind's memcheck, as a second opinion to the sanitizers
+	valgrind --quiet --error-exitcode=1 --leak-check=full --errors-for-leak-kinds=definite,indirect \
+		./build/dev/tests/jolteon_tests --gtest_brief=1
 
 coverage: tools ## Run the tests with coverage instrumentation and print line coverage of src/jolteon
 	cmake --preset coverage

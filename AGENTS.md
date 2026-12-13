@@ -173,6 +173,7 @@ Versions follow [SemVer](https://semver.org/): `0.y.0` per milestone.
 | `make purity` | Check that the core includes only the standard library and the modules it may use |
 | `make lint` | Run clang-tidy |
 | `make asan` | Build and test with the address and undefined-behaviour sanitizers |
+| `make memcheck` | Run the tests under Valgrind's memcheck, as a second opinion to the sanitizers |
 | `make coverage` | Run the tests with coverage instrumentation and print the line coverage of `src/jolteon/` |
 | `make reference-check` | Compare the canonical dump with Garmin's reference decoder over `DIR` (default `tests/fixtures`) |
 | `make fuzz` | Run the decoder's fuzz target for `FUZZ_SECONDS` (default 60), seeded with the fixtures |

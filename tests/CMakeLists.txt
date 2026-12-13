@@ -5,6 +5,7 @@ add_executable(jolteon_tests
     activity/builder_test.cpp
     activity/fields_test.cpp
     cli/athlete_test.cpp
+    cli/best_test.cpp
     cli/check_test.cpp
     cli/dump_test.cpp
     cli/info_test.cpp
@@ -12,6 +13,7 @@ add_executable(jolteon_tests
     cli/load_test.cpp
     cli/named_value_test.cpp
     cli/records_test.cpp
+    cli/splits_test.cpp
     cli/summary_test.cpp
     cli/zones_test.cpp
     fit/base_type_test.cpp

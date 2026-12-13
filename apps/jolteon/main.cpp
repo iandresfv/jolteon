@@ -11,14 +11,17 @@
 #include <CLI/CLI.hpp>
 
 #include "jolteon/cli/athlete.h"
+#include "jolteon/cli/best.h"
 #include "jolteon/cli/check.h"
 #include "jolteon/cli/dump.h"
 #include "jolteon/cli/exit_code.h"
 #include "jolteon/cli/info.h"
 #include "jolteon/cli/laps.h"
 #include "jolteon/cli/records.h"
+#include "jolteon/cli/splits.h"
 #include "jolteon/cli/summary.h"
 #include "jolteon/cli/zones.h"
+#include "jolteon/metrics/splits.h"
 #include "jolteon/support/version.h"
 
 namespace
@@ -92,6 +95,17 @@ namespace
         summary->add_option("file", summary_path, "FIT activity file")->required();
         add_athlete_options(*summary, summary_athlete);
 
+        std::filesystem::path splits_path{};
+        double splits_every_m{jolteon::metrics::default_split_m};
+        auto * splits = app.add_subcommand("splits", "Print one row per split of equal distance");
+        splits->add_option("file", splits_path, "FIT activity file")->required();
+        splits->add_option("--every", splits_every_m, "Split length in metres (default 1000)");
+
+        std::filesystem::path best_path{};
+        auto * best =
+            app.add_subcommand("best", "Print the fastest efforts and the highest averages");
+        best->add_option("file", best_path, "FIT activity file")->required();
+
         std::filesystem::path zones_path{};
         jolteon::cli::AthleteOptions zones_athlete{};
         auto * zones =
@@ -133,6 +147,14 @@ namespace
         if(summary->parsed())
         {
             return jolteon::cli::summary(summary_path, summary_athlete, std::cout, std::cerr);
+        }
+        if(splits->parsed())
+        {
+            return jolteon::cli::splits(splits_path, splits_every_m, std::cout, std::cerr);
+        }
+        if(best->parsed())
+        {
+            return jolteon::cli::best(best_path, std::cout, std::cerr);
         }
         if(zones->parsed())
         {

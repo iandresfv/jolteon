@@ -8,6 +8,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
   distance, active time, elapsed time, pace, average and maximum heart rate, and ascent, plus
   aerobic decoupling and training load. `jolteon zones FILE` prints the active time spent in
   each heart rate zone.
+- `jolteon splits FILE` prints one row per split of equal distance (`--every`, default 1000 m)
+  with its time, pace, heart rate and climb. `jolteon best FILE` prints the fastest time over
+  400 m, 1 km, 1 mile, 5 km, 10 km, half marathon and marathon, and the highest average heart
+  rate and power over 1, 5 and 20 minutes.
 - Athlete values for zones and load come from `--max-hr`, `--rest-hr` and `--sex`, or from a
   file of `key = value` lines given with `--athlete` (default `data/athlete.conf`); flags win
   over the file.

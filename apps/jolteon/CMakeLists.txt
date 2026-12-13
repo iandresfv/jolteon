@@ -2,6 +2,7 @@ find_package(CLI11 CONFIG REQUIRED)
 
 add_library(jolteon_cli STATIC
     cli/athlete.cpp
+    cli/best.cpp
     cli/cells.cpp
     cli/check.cpp
     cli/dump.cpp
@@ -10,6 +11,7 @@ add_library(jolteon_cli STATIC
     cli/load.cpp
     cli/named_value.cpp
     cli/records.cpp
+    cli/splits.cpp
     cli/summary.cpp
     cli/zones.cpp
 )

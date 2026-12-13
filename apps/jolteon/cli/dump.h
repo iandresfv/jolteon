@@ -16,6 +16,8 @@ namespace jolteon::cli
         std::optional<std::uint16_t> message{};
         std::optional<std::size_t> limit{};
         bool canonical{};
+        bool raw{};
+        bool show_serial{};
     };
 
     void print_dump(const std::vector<fit::File> & files, const DumpOptions & options,

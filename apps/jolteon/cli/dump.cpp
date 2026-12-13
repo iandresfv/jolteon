@@ -12,12 +12,14 @@
 #include <vector>
 
 #include "jolteon/cli/exit_code.h"
+#include "jolteon/cli/named_value.h"
 #include "jolteon/fit/base_type.h"
 #include "jolteon/fit/decode_error.h"
 #include "jolteon/fit/decoder.h"
 #include "jolteon/fit/header.h"
 #include "jolteon/fit/value.h"
 #include "jolteon/library/read_file.h"
+#include "jolteon/profile/profile.h"
 
 namespace jolteon::cli
 {
@@ -46,14 +48,61 @@ namespace jolteon::cli
                 profile_text(header.profile_version), header.data_size, file.messages.size());
         }
 
-        void print_message(const fit::Message & message, std::ostream & out)
+        bool is_hidden(const fit::Message & message, const fit::Field & field,
+                       const DumpOptions & options)
         {
-            std::println(out, "message {} local={} offset={}", message.global_number,
+            if(options.show_serial || fit::is_absent(field.value))
+            {
+                return false;
+            }
+            const auto info = profile::find_field(message.global_number, field.number);
+            return info.has_value() && is_serial_number(*info);
+        }
+
+        std::string raw_value(const fit::Message & message, const fit::Field & field,
+                              const DumpOptions & options, bool canonical)
+        {
+            if(is_hidden(message, field, options))
+            {
+                return std::string{hidden_text};
+            }
+            return canonical ? fit::canonical_value(field.value) : fit::format_value(field.value);
+        }
+
+        std::string message_heading(const fit::Message & message, const DumpOptions & options)
+        {
+            const auto name = profile::message_name(message.global_number);
+            if(options.raw || !name.has_value())
+            {
+                return std::format("message {}", message.global_number);
+            }
+            return std::format("message {} ({})", message.global_number, *name);
+        }
+
+        void print_field(const fit::Message & message, const fit::Field & field,
+                         const DumpOptions & options, std::ostream & out)
+        {
+            const auto info = profile::find_field(message.global_number, field.number);
+            if(options.raw || !info.has_value())
+            {
+                std::println(out, "  {:>3} {:<7} = {}", field.number, fit::name(field.base_type),
+                             raw_value(message, field, options, false));
+                return;
+            }
+            const std::string value = is_hidden(message, field, options)
+                                          ? std::string{hidden_text}
+                                          : named_value(field.value, *info);
+            std::println(out, "  {:>3} {:<25} = {}", field.number, info->name, value);
+        }
+
+        void print_message(const fit::Message & message, const DumpOptions & options,
+                           std::ostream & out)
+        {
+            std::println(out, "{} local={} offset={}", message_heading(message, options),
                          message.local_type, message.offset);
             for(const fit::Field & field : message.fields)
             {
-                std::println(out, "  {:>3} {:<7} = {}", field.number, fit::name(field.base_type),
-                             fit::format_value(field.value));
+                print_field(message, field, options, out);
             }
             for(const fit::DeveloperField & field : message.developer_fields)
             {
@@ -62,7 +111,8 @@ namespace jolteon::cli
             }
         }
 
-        void print_canonical(const fit::Message & message, std::ostream & out)
+        void print_canonical(const fit::Message & message, const DumpOptions & options,
+                             std::ostream & out)
         {
             auto present = message.fields |
                            std::views::filter([](const fit::Field & field)
@@ -73,7 +123,8 @@ namespace jolteon::cli
             std::string line{std::format("message {}", message.global_number)};
             for(const fit::Field & field : present)
             {
-                line += std::format(" | {}={}", field.number, fit::canonical_value(field.value));
+                line +=
+                    std::format(" | {}={}", field.number, raw_value(message, field, options, true));
             }
             std::println(out, "{}", line);
         }
@@ -107,11 +158,11 @@ namespace jolteon::cli
                 }
                 if(options.canonical)
                 {
-                    print_canonical(message, out);
+                    print_canonical(message, options, out);
                 }
                 else
                 {
-                    print_message(message, out);
+                    print_message(message, options, out);
                 }
                 ++printed;
             }

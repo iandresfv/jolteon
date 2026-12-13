@@ -3,10 +3,11 @@ find_package(CLI11 CONFIG REQUIRED)
 add_library(jolteon_cli STATIC
     cli/check.cpp
     cli/dump.cpp
+    cli/named_value.cpp
 )
 target_include_directories(jolteon_cli PUBLIC ${PROJECT_SOURCE_DIR}/apps)
 target_link_libraries(jolteon_cli
-    PUBLIC jolteon_fit jolteon_library
+    PUBLIC jolteon_activity jolteon_fit jolteon_library jolteon_profile
     PRIVATE jolteon_warnings
 )
 

@@ -48,9 +48,28 @@ namespace
     }
 }
 
-TEST(DumpCommand, PrintsTheHeaderAndEveryFieldByNumber)
+TEST(DumpCommand, PrintsNamesAndPhysicalValues)
 {
     EXPECT_EQ(dumped({}),
+              "file 1: header_size=14 protocol=2.0 profile=21.223 data_size=55 messages=3\n"
+              "message 0 (file_id) local=0 offset=26\n"
+              "    0 type                      = activity\n"
+              "    1 manufacturer              = garmin\n"
+              "message 20 (record) local=1 offset=49\n"
+              "  253 timestamp                 = 1989-12-31T00:16:40Z\n"
+              "    3 heart_rate                = 142 bpm\n"
+              "    2 altitude                  = -\n"
+              "  dev 0:7 = 0xabcd\n"
+              "message 20 (record) local=1 offset=59\n"
+              "  253 timestamp                 = 1989-12-31T00:16:41Z\n"
+              "    3 heart_rate                = 143 bpm\n"
+              "    2 altitude                  = 20 m\n"
+              "  dev 0:7 = 0x0102\n");
+}
+
+TEST(DumpCommand, PrintsNumbersAndRawValuesWithRaw)
+{
+    EXPECT_EQ(dumped({.raw = true}),
               "file 1: header_size=14 protocol=2.0 profile=21.223 data_size=55 messages=3\n"
               "message 0 local=0 offset=26\n"
               "    0 enum    = 4\n"
@@ -84,6 +103,45 @@ TEST(DumpCommand, StopsAtTheLimit)
     EXPECT_EQ(dumped({.message = 20, .limit = 1, .canonical = true}),
               "message 20 | 3=142 | 253=1000\n");
     EXPECT_EQ(dumped({.limit = 0, .canonical = true}), "");
+}
+
+TEST(DumpCommand, PrintsUnknownMessagesAndFieldsByNumber)
+{
+    const auto file =
+        FitBuilder{}
+            .definition({.local_type = 0, .global_number = 0xFF01, .fields = {{1, 1, 0x02}}})
+            .data(0, little(7, 1))
+            .definition({.local_type = 1, .global_number = 20, .fields = {{200, 1, 0x02}}})
+            .data(1, little(9, 1))
+            .build();
+    std::ostringstream out{};
+    print_dump(jolteon::fit::decode(file).value_or(std::vector<jolteon::fit::File>{}), {}, out);
+    EXPECT_NE(out.str().find("message 65281 local=0 offset=23\n    1 uint8   = 7\n"),
+              std::string::npos);
+    EXPECT_NE(out.str().find("message 20 (record) local=1 offset=34\n  200 uint8   = 9\n"),
+              std::string::npos);
+}
+
+TEST(DumpCommand, HidesSerialNumbersUnlessAsked)
+{
+    const auto file =
+        FitBuilder{}
+            .definition({.local_type = 0, .global_number = 0, .fields = {{3, 4, 0x8C}}})
+            .data(0, little(12345, 4))
+            .build();
+    const auto files = jolteon::fit::decode(file).value_or(std::vector<jolteon::fit::File>{});
+    const auto printed = [&files](const DumpOptions & options)
+    {
+        std::ostringstream out{};
+        print_dump(files, options, out);
+        return out.str();
+    };
+    EXPECT_NE(printed({}).find("serial_number             = hidden\n"), std::string::npos);
+    EXPECT_NE(printed({.raw = true}).find("3 uint32z = hidden\n"), std::string::npos);
+    EXPECT_EQ(printed({.canonical = true}), "message 0 | 3=hidden\n");
+    EXPECT_EQ(printed({.canonical = true, .show_serial = true}), "message 0 | 3=12345\n");
+    EXPECT_NE(printed({.show_serial = true}).find("serial_number             = 12345\n"),
+              std::string::npos);
 }
 
 TEST(DumpCommand, FailsOnAFileThatDoesNotDecode)

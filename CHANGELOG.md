@@ -3,6 +3,11 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Changed
+- `jolteon dump` prints message and field names, values in physical units (metres, seconds,
+  degrees, UTC times) and enumeration names. `--raw` keeps the numeric output. Device serial
+  numbers are printed as `hidden` unless `--show-serial` is given, in every output format.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added

@@ -34,6 +34,9 @@ namespace
         dump->add_option("--limit", dump_options.limit, "Print at most this many messages");
         dump->add_flag("--canonical", dump_options.canonical,
                        "One stable line per message, keyed by numbers");
+        dump->add_flag("--raw", dump_options.raw,
+                       "Numbers and raw values instead of names and units");
+        dump->add_flag("--show-serial", dump_options.show_serial, "Print device serial numbers");
 
         try
         {

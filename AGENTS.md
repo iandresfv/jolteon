@@ -13,9 +13,9 @@ The README's status table says which of these exist today.
 
 ## Ground rules
 
-1. **`make check` is the contract.** Nothing is done until it passes. It checks formatting,
-   builds with warnings as errors, runs the static analyser, the tests, and the tests again
-   under the address and undefined-behaviour sanitizers. A change that cannot be verified by a
+1. **`make check` is the contract.** Nothing is done until it passes. It checks formatting and
+   the include rules of the core, builds with warnings as errors, runs the static analyser, the
+   tests, and the tests again under the address and undefined-behaviour sanitizers. A change that cannot be verified by a
    command is not finished. On a machine with only Docker, `make docker-check` runs the same
    gate in the reference toolchain image.
 2. **The core is pure.** `support/`, `fit/`, `profile/`, `activity/` and `metrics/` include no
@@ -55,7 +55,7 @@ apps/jolteon/  the command line — a composition root only
 tests/          unit tests mirroring src/jolteon/, the FIT builder, fixtures
 examples/       one synthetic activity and the commands that read it
 fuzz/           the decoder's fuzz target
-tools/          the script that asks the reference decoder for a dump
+tools/          repository checks and the script that asks the reference decoder for a dump
 docker/         the reference toolchain image
 docs/adr/       decision records
 ```
@@ -162,12 +162,13 @@ Versions follow [SemVer](https://semver.org/): `0.y.0` per milestone.
 | Command | What it does |
 |---|---|
 | `make help` | List every target |
-| `make check` | Format check, build, static analysis, tests, sanitizer tests (**the gate**) |
+| `make check` | Format check, core includes, build, static analysis, tests, sanitizer tests (**the gate**) |
 | `make docker-check` | The same gate inside the reference toolchain image |
 | `make dev-image` | Build the reference toolchain image |
 | `make dev-shell` | Open a shell in that image with the repository mounted |
 | `make build` / `make test` | Build and test the default preset |
 | `make fmt` | Apply clang-format |
+| `make purity` | Check that the core includes only the standard library and the modules it may use |
 | `make lint` | Run clang-tidy |
 | `make asan` | Build and test with the address and undefined-behaviour sanitizers |
 | `make hooks` | Install the git hooks |

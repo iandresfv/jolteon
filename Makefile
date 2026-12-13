@@ -5,7 +5,7 @@ DOCKER_RUN = docker run --rm --volume "$(CURDIR)":/work --workdir /work --env CC
 REQUIRED_TOOLS = cmake ninja ctest g++ clang++ clang-format clang-tidy
 CXX_SOURCES = git ls-files -z --cached --others --exclude-standard -- '*.h' '*.cpp'
 
-.PHONY: help tools configure build test fmt fmt-check lint asan hooks check clean dev-image dev-shell docker-check
+.PHONY: help tools configure build test fmt fmt-check purity lint asan hooks check clean dev-image dev-shell docker-check
 
 help: ## List every target
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-18s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -30,6 +30,9 @@ fmt: ## Apply clang-format to every C++ source
 fmt-check: ## Verify that every C++ source is formatted
 	@$(CXX_SOURCES) | xargs -0 -r -I '{}' sh -c 'clang-format "$$1" | diff -u --label "$$1" --label "$$1 (formatted)" "$$1" -' sh '{}'
 
+purity: ## Verify that the core includes only the standard library and the modules it may use
+	sh tools/check_core_purity.sh
+
 lint: tools ## Build with Clang and run clang-tidy on every source
 	cmake --preset tidy
 	cmake --build --preset tidy
@@ -42,7 +45,7 @@ asan: tools ## Build and test with the address and undefined-behaviour sanitizer
 hooks: ## Install the git hooks
 	git config core.hooksPath .githooks
 
-check: fmt-check build lint test asan ## The gate: format, build, static analysis, tests, sanitizer tests
+check: fmt-check purity build lint test asan ## The gate: format, core includes, build, static analysis, tests, sanitizer tests
 
 clean: ## Remove every build tree
 	rm -rf build

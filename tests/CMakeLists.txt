@@ -2,12 +2,15 @@ find_package(GTest REQUIRED)
 include(GoogleTest)
 
 add_executable(jolteon_tests
+    fit/header_test.cpp
     support/byte_reader_test.cpp
     support/crc16_test.cpp
+    support/fit_builder.cpp
     support/version_test.cpp
 )
 target_include_directories(jolteon_tests PRIVATE ${PROJECT_SOURCE_DIR}/tests)
 target_link_libraries(jolteon_tests PRIVATE
+    jolteon_fit
     jolteon_support
     GTest::gtest_main
     jolteon_warnings

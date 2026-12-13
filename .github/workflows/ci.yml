@@ -93,6 +93,13 @@ jobs:
           echo "::error::Update CHANGELOG.md under [Unreleased], or add the skip-changelog label."
           exit 1
 
+  core-purity:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: The core includes only the standard library and the modules it may use
+        run: make purity
+
   no-personal-data:
     runs-on: ubuntu-24.04
     steps:

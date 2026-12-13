@@ -3,6 +3,8 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-13
+
 ### Fixed
 - `jolteon sync` now stops at the first refused download (403) or server error (5xx), as it
   already did for a refused key and for too many requests, instead of trying the remaining
@@ -105,7 +107,8 @@ All notable changes to this project are documented here. Format: [Keep a Changel
   is tracked. Every job runs inside the same toolchain image as local development.
 - Tagged versions publish their changelog section as a GitHub Release.
 
-[Unreleased]: https://github.com/iandresfv/jolteon/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/iandresfv/jolteon/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/iandresfv/jolteon/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/iandresfv/jolteon/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/iandresfv/jolteon/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/iandresfv/jolteon/compare/v0.2.0...v0.3.0

@@ -1,5 +1,6 @@
 add_library(jolteon_metrics STATIC
     intervals.cpp
+    splits.cpp
     totals.cpp
 )
 target_include_directories(jolteon_metrics PUBLIC ${PROJECT_SOURCE_DIR}/src)

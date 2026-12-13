@@ -33,6 +33,11 @@ RUN apt-get update \
         valgrind \
     && rm -rf /var/lib/apt/lists/*
 
+COPY reference-requirements.txt /opt/reference-requirements.txt
+RUN python3 -m venv /opt/reference \
+    && /opt/reference/bin/pip install --no-cache-dir --no-deps --require-hashes \
+        --requirement /opt/reference-requirements.txt
+
 RUN userdel --remove ubuntu 2>/dev/null || true \
     && (getent group "${USER_GID}" >/dev/null || groupadd --gid "${USER_GID}" dev) \
     && useradd --create-home --uid "${USER_UID}" --gid "${USER_GID}" --shell /bin/bash dev

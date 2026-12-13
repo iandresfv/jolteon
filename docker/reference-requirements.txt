@@ -1,0 +1,1 @@
+garmin-fit-sdk==21.223.0 --hash=sha256:b954fe9fd535aeed13097e0a6e1a719caadd8d897fd4b175e4f84b45869f9c71

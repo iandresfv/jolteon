@@ -56,3 +56,12 @@ target_link_libraries(make_fixtures PRIVATE
     jolteon_support
     jolteon_warnings
 )
+
+find_program(JOLTEON_REFERENCE_PYTHON python NAMES python3 PATHS /opt/reference/bin NO_DEFAULT_PATH)
+if(JOLTEON_REFERENCE_PYTHON)
+    file(GLOB JOLTEON_FIXTURE_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/*.fit)
+    add_test(NAME ReferenceDecoder.AgreesOnEveryFixture
+        COMMAND ${PROJECT_SOURCE_DIR}/tools/reference_check.sh $<TARGET_FILE:jolteon>
+                ${JOLTEON_REFERENCE_PYTHON} ${JOLTEON_FIXTURE_FILES}
+    )
+endif()

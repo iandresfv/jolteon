@@ -51,6 +51,14 @@ jobs:
       - name: Tests under the address and undefined-behaviour sanitizers
         run: $IN_IMAGE make asan
 
+  reference:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/toolchain
+      - name: The decoder agrees with Garmin's reference decoder on every fixture
+        run: $IN_IMAGE make reference-check
+
   commits:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04

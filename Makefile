@@ -3,10 +3,12 @@
 IMAGE ?= jolteon-dev:ubuntu-26.04
 DOCKER_RUN = docker run --rm --volume "$(CURDIR)":/work --workdir /work --env CCACHE_DIR=/work/.cache/ccache
 FUZZ_SECONDS ?= 60
+DIR ?= tests/fixtures
+REFERENCE_PYTHON ?= /opt/reference/bin/python
 REQUIRED_TOOLS = cmake ninja ctest g++ clang++ clang-format clang-tidy
 CXX_SOURCES = git ls-files -z --cached --others --exclude-standard -- '*.h' '*.cpp'
 
-.PHONY: help tools configure build test fixtures fmt fmt-check purity lint asan coverage fuzz hooks check clean dev-image dev-shell docker-check
+.PHONY: help tools configure build test fixtures fmt fmt-check purity lint asan coverage reference-check fuzz hooks check clean dev-image dev-shell docker-check
 
 help: ## List every target
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-18s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -52,6 +54,10 @@ coverage: tools ## Run the tests with coverage instrumentation and print line co
 	find build/coverage -name '*.gcda' -delete
 	ctest --preset coverage
 	gcovr --root . --filter 'src/jolteon/' --exclude-throw-branches --print-summary build/coverage
+
+reference-check: build ## Compare the canonical dump with the reference decoder over DIR (default tests/fixtures)
+	find $(DIR) -type f -iname '*.fit' -print0 | sort -z \
+		| xargs -0 tools/reference_check.sh ./build/dev/apps/jolteon/jolteon $(REFERENCE_PYTHON)
 
 fuzz: tools ## Run the decoder's fuzz target, seeded with the fixtures (FUZZ_SECONDS, default 60)
 	cmake --preset fuzz

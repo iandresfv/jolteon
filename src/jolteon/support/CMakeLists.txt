@@ -1,5 +1,6 @@
 add_library(jolteon_support STATIC
     byte_reader.cpp
+    crc16.cpp
     version.cpp
 )
 target_include_directories(jolteon_support PUBLIC ${PROJECT_SOURCE_DIR}/src)

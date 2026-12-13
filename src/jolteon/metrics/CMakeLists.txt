@@ -1,5 +1,6 @@
 add_library(jolteon_metrics STATIC
     athlete.cpp
+    efforts.cpp
     intervals.cpp
     splits.cpp
     totals.cpp

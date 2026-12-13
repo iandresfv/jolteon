@@ -1,0 +1,109 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  IN_IMAGE: docker run --rm --volume ${{ github.workspace }}:/work --workdir /work jolteon-dev:ubuntu-26.04
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/toolchain
+      - name: Format check and clang-tidy
+        run: $IN_IMAGE make fmt-check lint
+
+  build-test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+        build_type: [Debug, Release]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/toolchain
+      - name: Build and test with ${{ matrix.compiler }}, ${{ matrix.build_type }}
+        run: >-
+          $IN_IMAGE sh -c
+          "cmake --preset dev -B build/ci
+          -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+          && cmake --build build/ci
+          && ctest --test-dir build/ci --output-on-failure --no-tests=error"
+
+  sanitizers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/toolchain
+      - name: Tests under the address and undefined-behaviour sanitizers
+        run: $IN_IMAGE make asan
+
+  commits:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Every commit subject is a Conventional Commit
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          status=0
+          for commit in $(git rev-list "$BASE..$HEAD"); do
+            git log -1 --format=%s "$commit" > "$RUNNER_TEMP/subject"
+            sh .githooks/commit-msg "$RUNNER_TEMP/subject" || status=1
+          done
+          exit "$status"
+
+  changelog:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: CHANGELOG.md is updated, or the pull request says why not
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          SKIP: ${{ contains(github.event.pull_request.labels.*.name, 'skip-changelog') }}
+        run: |
+          if [ "$SKIP" = "true" ]; then
+            echo "Labelled skip-changelog."
+            exit 0
+          fi
+          if git diff --name-only "$BASE...$HEAD" | grep -qx CHANGELOG.md; then
+            exit 0
+          fi
+          echo "::error::Update CHANGELOG.md under [Unreleased], or add the skip-changelog label."
+          exit 1
+
+  no-personal-data:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: No activity file, personal data or secret is tracked
+        run: |
+          found="$(git ls-files \
+            | grep -E '(\.(fit|FIT|zip|ZIP)$|^data/|(^|/)\.env($|\.))' \
+            | grep -v -E '^(tests/fixtures|examples)/.*\.(fit|zip)$' || true)"
+          if [ -n "$found" ]; then
+            echo "::error::Tracked files that must never be in the repository:"
+            echo "$found"
+            exit 1
+          fi

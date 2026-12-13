@@ -1,0 +1,22 @@
+name: Toolchain image
+description: Build the reference toolchain image with layer caching and load it into Docker.
+
+runs:
+  using: composite
+  steps:
+    - uses: docker/setup-buildx-action@v4
+    - id: host
+      shell: bash
+      run: |
+        echo "uid=$(id -u)" >> "$GITHUB_OUTPUT"
+        echo "gid=$(id -g)" >> "$GITHUB_OUTPUT"
+    - uses: docker/build-push-action@v7
+      with:
+        context: docker
+        load: true
+        tags: jolteon-dev:ubuntu-26.04
+        build-args: |
+          USER_UID=${{ steps.host.outputs.uid }}
+          USER_GID=${{ steps.host.outputs.gid }}
+        cache-from: type=gha,scope=toolchain
+        cache-to: type=gha,scope=toolchain,mode=max

@@ -10,13 +10,18 @@ add_executable(jolteon_tests
     fit/header_test.cpp
     fit/record_header_test.cpp
     fit/value_test.cpp
+    fixtures_test.cpp
     library/read_file_test.cpp
     support/byte_reader_test.cpp
     support/crc16_test.cpp
     support/fit_builder.cpp
+    support/fixtures.cpp
     support/version_test.cpp
 )
 target_include_directories(jolteon_tests PRIVATE ${PROJECT_SOURCE_DIR}/tests)
+target_compile_definitions(jolteon_tests PRIVATE
+    JOLTEON_FIXTURES_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures"
+)
 target_link_libraries(jolteon_tests PRIVATE
     jolteon_cli
     jolteon_fit
@@ -26,3 +31,14 @@ target_link_libraries(jolteon_tests PRIVATE
     jolteon_warnings
 )
 gtest_discover_tests(jolteon_tests DISCOVERY_MODE PRE_TEST)
+
+add_executable(make_fixtures
+    tools/make_fixtures.cpp
+    support/fit_builder.cpp
+    support/fixtures.cpp
+)
+target_include_directories(make_fixtures PRIVATE ${PROJECT_SOURCE_DIR}/tests)
+target_link_libraries(make_fixtures PRIVATE
+    jolteon_support
+    jolteon_warnings
+)

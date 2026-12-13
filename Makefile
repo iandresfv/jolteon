@@ -5,7 +5,7 @@ DOCKER_RUN = docker run --rm --volume "$(CURDIR)":/work --workdir /work --env CC
 REQUIRED_TOOLS = cmake ninja ctest g++ clang++ clang-format clang-tidy
 CXX_SOURCES = git ls-files -z --cached --others --exclude-standard -- '*.h' '*.cpp'
 
-.PHONY: help tools configure build test fmt fmt-check purity lint asan hooks check clean dev-image dev-shell docker-check
+.PHONY: help tools configure build test fixtures fmt fmt-check purity lint asan hooks check clean dev-image dev-shell docker-check
 
 help: ## List every target
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-18s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -23,6 +23,9 @@ build: configure ## Build the dev preset
 
 test: build ## Run the tests of the dev preset
 	ctest --preset dev
+
+fixtures: build ## Regenerate the synthetic FIT files under tests/fixtures
+	./build/dev/tests/make_fixtures tests/fixtures
 
 fmt: ## Apply clang-format to every C++ source
 	$(CXX_SOURCES) | xargs -0 -r clang-format -i

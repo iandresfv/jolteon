@@ -167,6 +167,7 @@ Versions follow [SemVer](https://semver.org/): `0.y.0` per milestone.
 | `make dev-image` | Build the reference toolchain image |
 | `make dev-shell` | Open a shell in that image with the repository mounted |
 | `make build` / `make test` | Build and test the default preset |
+| `make fixtures` | Regenerate the synthetic FIT files under `tests/fixtures/` |
 | `make fmt` | Apply clang-format |
 | `make purity` | Check that the core includes only the standard library and the modules it may use |
 | `make lint` | Run clang-tidy |

@@ -11,6 +11,7 @@ samples: splits, time in heart rate zones, best efforts, training load.
 
 - [Why](#why)
 - [Status](#status)
+- [Try it](#try-it)
 - [Architecture](#architecture)
 - [Commands](#commands)
 - [Metrics](#metrics)
@@ -42,10 +43,52 @@ corrupt. Nothing in it is trusted before it is checked, and nothing in it is thr
 | Milestone | Delivers | Version | State |
 |---|---|---|---|
 | M0 — Foundation | Toolchain image, build presets, formatter, static analysis, sanitizers, tests, CI | `v0.1.0` | Done |
-| M1 — FIT decoder | Headers, definitions, every base type, both byte orders, compressed timestamps, CRC checks; `check` and `dump` | `v0.2.0` | Planned |
+| M1 — FIT decoder | Headers, definitions, every base type, both byte orders, compressed timestamps, CRC checks; `check` and `dump` | `v0.2.0` | Done |
 | M2 — Activities | Typed activities with samples, laps and pauses; `info`, `laps`, `records`; decoder compared with a reference implementation | `v0.3.0` | Planned |
 | M3 — Training metrics | Splits, zones, best efforts, decoupling, load, weekly log; `summary`, `splits`, `zones`, `best`, `log` | `v0.4.0` | Planned |
 | M4 — Garmin sync | `sync`: new activities from the Garmin Connect Personal API into a local folder | `v0.5.0` | Planned |
+
+## Try it
+
+Inside the toolchain image (`make dev-image`, `make dev-shell`, then `make build` and
+`alias jolteon=./build/dev/apps/jolteon/jolteon`), on a synthetic file from `tests/fixtures/`:
+
+```console
+$ jolteon check tests/fixtures/minimal.fit
+tests/fixtures/minimal.fit: valid, 1 file, 6 messages
+
+$ head -c 100 tests/fixtures/minimal.fit > build/truncated.fit
+$ jolteon check build/truncated.fit
+build/truncated.fit: truncated_data at byte 100: the input ends before the data section and file CRC the header declares
+
+$ jolteon dump tests/fixtures/minimal.fit --limit 3
+file 1: header_size=14 protocol=2.0 profile=21.223 data_size=169 messages=6
+message 0 local=0 offset=35
+    0 enum    = 4
+    1 uint16  = 255
+    2 uint16  = 1
+    3 uint32z = 12345
+    4 uint32  = 1100000000
+message 21 local=1 offset=64
+  253 uint32  = 1100000000
+    0 enum    = 0
+    1 enum    = 0
+message 20 local=2 offset=98
+  253 uint32  = 1100000000
+    0 sint32  = 11930465
+    1 sint32  = -357913941
+    3 uint8   = 120
+    5 uint32  = 0
+   73 uint32  = 3000
+   78 uint32  = 2600
+
+$ jolteon dump tests/fixtures/minimal.fit --canonical --message 20
+message 20 | 0=11930465 | 1=-357913941 | 3=120 | 5=0 | 73=3000 | 78=2600 | 253=1100000000
+message 20 | 0=11931465 | 1=-357912941 | 3=122 | 5=300 | 73=3000 | 78=2600 | 253=1100000001
+message 20 | 0=11932465 | 1=-357911941 | 3=125 | 5=600 | 73=3000 | 78=2600 | 253=1100000002
+```
+
+Messages and fields print by number for now; names arrive with the activity model.
 
 ## Architecture
 

@@ -17,7 +17,7 @@ namespace jolteon::support
 
     double apply_scale(double raw, double scale, double offset)
     {
-        return (raw / scale) - offset;
+        return (raw - (offset * scale)) / scale;
     }
 
     std::optional<double> pace_s_per_km(double speed_mps)

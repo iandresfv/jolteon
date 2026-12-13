@@ -1,3 +1,5 @@
+#include <format>
+
 #include <gtest/gtest.h>
 
 #include "jolteon/support/units.h"
@@ -27,6 +29,13 @@ TEST(ApplyScale, DividesByTheScaleThenSubtractsTheOffset)
     EXPECT_DOUBLE_EQ(apply_scale(0.0, 5.0, 500.0), -500.0);
     EXPECT_DOUBLE_EQ(apply_scale(3000.0, 1000.0, 0.0), 3.0);
     EXPECT_DOUBLE_EQ(apply_scale(142.0, 1.0, 0.0), 142.0);
+}
+
+TEST(ApplyScale, RoundsOnceSoDecimalValuesPrintAsWritten)
+{
+    EXPECT_EQ(apply_scale(2601.0, 5.0, 500.0), 20.2);
+    EXPECT_EQ(std::format("{}", apply_scale(2601.0, 5.0, 500.0)), "20.2");
+    EXPECT_EQ(std::format("{}", apply_scale(2499.0, 5.0, 500.0)), "-0.2");
 }
 
 TEST(PaceSPerKm, IsTheTimeToCoverAKilometre)

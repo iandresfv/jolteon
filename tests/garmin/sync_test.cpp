@@ -2,6 +2,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <format>
 #include <memory>
 #include <string>
 #include <utility>
@@ -195,4 +196,33 @@ TEST_F(SyncTest, StopsOnTooManyRequestsAndKeepsWhatItStored)
     EXPECT_EQ(report.stored.size(), 1U);
     ASSERT_TRUE(report.stopped_by.has_value());
     EXPECT_NE(report.stopped_by.value_or("").find("(429)"), std::string::npos);
+}
+
+TEST_F(SyncTest, StopsOnARefusalOrAServerError)
+{
+    for(const int status : {403, 500, 503})
+    {
+        auto client = std::make_unique<FakeHttpClient>();
+        client->reply(200, "token").reply(200, page_of({2, 1})).reply(status, "");
+        const auto report = run(std::move(client), SyncOptions{});
+        EXPECT_TRUE(report.stored.empty()) << status;
+        EXPECT_TRUE(report.rejected.empty()) << status;
+        EXPECT_NE(report.stopped_by.value_or("").find(std::format("({})", status)),
+                  std::string::npos)
+            << status;
+    }
+}
+
+TEST_F(SyncTest, SkipsAnActivityTheServiceDoesNotHaveAndGoesOn)
+{
+    auto client = std::make_unique<FakeHttpClient>();
+    client->reply(200, "token")
+        .reply(200, page_of({2, 1}))
+        .reply(404, "")
+        .reply(200, activity_archive(1));
+    const auto report = run(std::move(client), SyncOptions{});
+    EXPECT_EQ(report.stored.size(), 1U);
+    ASSERT_EQ(report.rejected.size(), 1U);
+    EXPECT_EQ(report.rejected.front().rfind("2: ", 0), 0U);
+    EXPECT_FALSE(report.stopped_by.has_value());
 }

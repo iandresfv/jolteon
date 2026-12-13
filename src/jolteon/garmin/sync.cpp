@@ -32,7 +32,8 @@ namespace jolteon::garmin
         bool stops_the_run(const ApiError & error)
         {
             return error.status == 0 || error.status == status_unauthorized ||
-                   error.status == status_too_many_requests;
+                   error.status == status_forbidden || error.status == status_too_many_requests ||
+                   error.status >= first_server_error;
         }
 
         enum class Step : std::uint8_t

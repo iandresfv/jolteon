@@ -3,6 +3,11 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Fixed
+- `jolteon sync` now stops at the first refused download (403) or server error (5xx), as it
+  already did for a refused key and for too many requests, instead of trying the remaining
+  activities. A download the service does not have (404) is still reported and skipped.
+
 ## [0.5.0] - 2026-12-13
 
 ### Added

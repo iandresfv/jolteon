@@ -17,7 +17,9 @@ namespace jolteon::garmin
     inline constexpr std::string_view personal_api_url{"https://personal.connectapi.garmin.com"};
 
     inline constexpr int status_unauthorized{401};
+    inline constexpr int status_forbidden{403};
     inline constexpr int status_too_many_requests{429};
+    inline constexpr int first_server_error{500};
 
     struct ApiError
     {

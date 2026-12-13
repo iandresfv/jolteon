@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <expected>
 #include <string>
+#include <string_view>
 #include <variant>
 #include <vector>
 
@@ -43,6 +44,7 @@ namespace jolteon::fit
         std::string operator()(const Array & array) const;
     };
 
+    [[nodiscard]] std::string escape_text(std::string_view text);
     [[nodiscard]] std::string format_value(const Value & value);
     [[nodiscard]] std::string canonical_value(const Value & value);
 }

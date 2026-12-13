@@ -223,3 +223,25 @@ TEST(CanonicalValue, WritesEverythingElseAsTheDumpDoes)
     EXPECT_EQ(jolteon::fit::canonical_value(unsigned_value(7)), "7");
     EXPECT_EQ(jolteon::fit::canonical_value(Value{std::string{"a|b"}}), R"("a|b")");
 }
+
+TEST(EscapeText, KeepsValidUtf8AndEscapesControlCharacters)
+{
+    EXPECT_EQ(jolteon::fit::escape_text("caf\xc3\xa9 \xf0\x9f\x8f\x83"),
+              "caf\xc3\xa9 \xf0\x9f\x8f\x83");
+    EXPECT_EQ(jolteon::fit::escape_text("a\x01\x7f\"\\"), "a\\x01\\x7f\\\"\\\\");
+}
+
+TEST(EscapeText, EscapesEveryByteThatIsNotPartOfValidUtf8)
+{
+    EXPECT_EQ(jolteon::fit::escape_text("ab\xff"), "ab\\xff");
+    EXPECT_EQ(jolteon::fit::escape_text("\xe2\x82"), "\\xe2\\x82");
+    EXPECT_EQ(jolteon::fit::escape_text("\xc0\xaf"), "\\xc0\\xaf");
+    EXPECT_EQ(jolteon::fit::escape_text("\xed\xa0\x80"), "\\xed\\xa0\\x80");
+    EXPECT_EQ(jolteon::fit::escape_text("\xf4\x90\x80\x80"), "\\xf4\\x90\\x80\\x80");
+    EXPECT_EQ(jolteon::fit::escape_text("\x80\xc3\xa9"), "\\x80\xc3\xa9");
+}
+
+TEST(FormatValue, PrintsAStringWithInvalidBytesAsValidUtf8)
+{
+    EXPECT_EQ(format_value(Value{std::string{"run\xc3"}}), "\"run\\xc3\"");
+}

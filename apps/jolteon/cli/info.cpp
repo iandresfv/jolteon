@@ -18,6 +18,7 @@
 #include "jolteon/cli/exit_code.h"
 #include "jolteon/cli/load.h"
 #include "jolteon/cli/named_value.h"
+#include "jolteon/fit/value.h"
 #include "jolteon/profile/profile.h"
 #include "jolteon/support/fit_time.h"
 #include "jolteon/support/table.h"
@@ -47,7 +48,7 @@ namespace jolteon::cli
             }
             if(device.product_name.has_value())
             {
-                parts.push_back(*device.product_name);
+                parts.push_back(fit::escape_text(*device.product_name));
             }
             if(device.product.has_value())
             {

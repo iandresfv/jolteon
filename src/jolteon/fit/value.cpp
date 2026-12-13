@@ -1,6 +1,7 @@
 #include "jolteon/fit/value.h"
 
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <cmath>
 #include <cstddef>
@@ -10,6 +11,7 @@
 #include <ranges>
 #include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <variant>
 
@@ -177,29 +179,136 @@ namespace jolteon::fit
             return from_elements(std::move(elements));
         }
 
+        struct Utf8Lead
+        {
+            unsigned char first_low{};
+            unsigned char first_high{};
+            unsigned char second_low{};
+            unsigned char second_high{};
+            std::size_t length{};
+        };
+
+        constexpr unsigned char continuation_low{0x80};
+        constexpr unsigned char continuation_high{0xBF};
+
+        constexpr std::array utf8_leads{
+            Utf8Lead{.first_low = 0xC2,
+                     .first_high = 0xDF,
+                     .second_low = 0x80,
+                     .second_high = 0xBF,
+                     .length = 2},
+            Utf8Lead{.first_low = 0xE0,
+                     .first_high = 0xE0,
+                     .second_low = 0xA0,
+                     .second_high = 0xBF,
+                     .length = 3},
+            Utf8Lead{.first_low = 0xE1,
+                     .first_high = 0xEC,
+                     .second_low = 0x80,
+                     .second_high = 0xBF,
+                     .length = 3},
+            Utf8Lead{.first_low = 0xED,
+                     .first_high = 0xED,
+                     .second_low = 0x80,
+                     .second_high = 0x9F,
+                     .length = 3},
+            Utf8Lead{.first_low = 0xEE,
+                     .first_high = 0xEF,
+                     .second_low = 0x80,
+                     .second_high = 0xBF,
+                     .length = 3},
+            Utf8Lead{.first_low = 0xF0,
+                     .first_high = 0xF0,
+                     .second_low = 0x90,
+                     .second_high = 0xBF,
+                     .length = 4},
+            Utf8Lead{.first_low = 0xF1,
+                     .first_high = 0xF3,
+                     .second_low = 0x80,
+                     .second_high = 0xBF,
+                     .length = 4},
+            Utf8Lead{.first_low = 0xF4,
+                     .first_high = 0xF4,
+                     .second_low = 0x80,
+                     .second_high = 0x8F,
+                     .length = 4},
+        };
+
+        unsigned char code_at(std::string_view text, std::size_t at)
+        {
+            return static_cast<unsigned char>(text.at(at));
+        }
+
+        bool between(unsigned char code, unsigned char low, unsigned char high)
+        {
+            return code >= low && code <= high;
+        }
+
+        std::size_t utf8_length(std::string_view text, std::size_t at)
+        {
+            const unsigned char lead = code_at(text, at);
+            const auto * const found = std::ranges::find_if(
+                utf8_leads, [lead](const Utf8Lead & candidate)
+                { return between(lead, candidate.first_low, candidate.first_high); });
+            if(found == utf8_leads.end() || at + found->length > text.size() ||
+               !between(code_at(text, at + 1), found->second_low, found->second_high))
+            {
+                return 0;
+            }
+            for(std::size_t next{at + 2}; next < at + found->length; ++next)
+            {
+                if(!between(code_at(text, next), continuation_low, continuation_high))
+                {
+                    return 0;
+                }
+            }
+            return found->length;
+        }
+
         std::string quote(const std::string & text)
         {
-            std::string out{"\""};
-            for(const char next : text)
+            return std::format("\"{}\"", escape_text(text));
+        }
+    }
+
+    std::string escape_text(std::string_view text)
+    {
+        std::string out{};
+        std::size_t at{0};
+        while(at < text.size())
+        {
+            const unsigned char code = code_at(text, at);
+            if(code >= continuation_low)
             {
-                const auto code = static_cast<unsigned char>(next);
-                if(next == '"' || next == '\\')
-                {
-                    out += '\\';
-                    out += next;
-                }
-                else if(code < first_printable || code == delete_character)
+                const std::size_t length = utf8_length(text, at);
+                if(length == 0)
                 {
                     out += std::format("\\x{:02x}", code);
+                    ++at;
                 }
                 else
                 {
-                    out += next;
+                    out += text.substr(at, length);
+                    at += length;
                 }
+                continue;
             }
-            out += '"';
-            return out;
+            if(code == '"' || code == '\\')
+            {
+                out += '\\';
+                out += static_cast<char>(code);
+            }
+            else if(code < first_printable || code == delete_character)
+            {
+                out += std::format("\\x{:02x}", code);
+            }
+            else
+            {
+                out += static_cast<char>(code);
+            }
+            ++at;
         }
+        return out;
     }
 
     std::expected<Value, ReadError> read_value(ByteReader & reader, BaseType type,

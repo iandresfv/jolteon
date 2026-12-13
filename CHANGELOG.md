@@ -16,6 +16,11 @@ All notable changes to this project are documented here. Format: [Keep a Changel
   degrees, UTC times) and enumeration names. `--raw` keeps the numeric output. Device serial
   numbers are printed as `hidden` unless `--show-serial` is given, in every output format.
 
+### Fixed
+- Text fields that hold bytes which are not valid UTF-8, such as leftovers after the terminator
+  of a fixed-size string, are printed with those bytes as `\xNN` escapes, so the output is
+  always valid UTF-8. The decoded value keeps every byte.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added

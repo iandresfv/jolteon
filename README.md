@@ -41,7 +41,7 @@ corrupt. Nothing in it is trusted before it is checked, and nothing in it is thr
 
 | Milestone | Delivers | Version | State |
 |---|---|---|---|
-| M0 — Foundation | Toolchain image, build presets, formatter, static analysis, sanitizers, tests, CI | `v0.1.0` | In progress |
+| M0 — Foundation | Toolchain image, build presets, formatter, static analysis, sanitizers, tests, CI | `v0.1.0` | Done |
 | M1 — FIT decoder | Headers, definitions, every base type, both byte orders, compressed timestamps, CRC checks; `check` and `dump` | `v0.2.0` | Planned |
 | M2 — Activities | Typed activities with samples, laps and pauses; `info`, `laps`, `records`; decoder compared with a reference implementation | `v0.3.0` | Planned |
 | M3 — Training metrics | Splits, zones, best efforts, decoupling, load, weekly log; `summary`, `splits`, `zones`, `best`, `log` | `v0.4.0` | Planned |

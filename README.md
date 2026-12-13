@@ -45,7 +45,7 @@ corrupt. Nothing in it is trusted before it is checked, and nothing in it is thr
 | M0 — Foundation | Toolchain image, build presets, formatter, static analysis, sanitizers, tests, CI | `v0.1.0` | Done |
 | M1 — FIT decoder | Headers, definitions, every base type, both byte orders, compressed timestamps, CRC checks; `check` and `dump` | `v0.2.0` | Done |
 | M2 — Activities | Typed activities with samples, laps and pauses; `info`, `laps`, `records`; decoder compared with a reference implementation | `v0.3.0` | Done |
-| M3 — Training metrics | Splits, zones, best efforts, decoupling, load, weekly log; `summary`, `splits`, `zones`, `best`, `log` | `v0.4.0` | Planned |
+| M3 — Training metrics | Splits, zones, best efforts, decoupling, load, weekly log; `summary`, `splits`, `zones`, `best`, `log` | `v0.4.0` | Done |
 | M4 — Garmin sync | `sync`: new activities from the Garmin Connect Personal API into a local folder | `v0.5.0` | Planned |
 
 ## Try it
@@ -126,6 +126,54 @@ build/truncated.fit: truncated_data at byte 2000: the input ends before the data
 ```
 
 `records` prints one row per sample, as a table or as CSV for other tools.
+
+The metrics are computed from the samples and printed next to what the watch itself recorded.
+A disagreement is shown, not hidden: here the computed ascent counts the altimeter's noise a
+little differently from the watch.
+
+```console
+$ jolteon summary examples/morning-run.fit --max-hr 190 --rest-hr 50
+                computed     watch
+distance         5.00 km   5.00 km
+time               24:07     24:07
+elapsed            24:37     24:37
+pace            4:49 /km  4:49 /km
+avg heart rate   150 bpm   150 bpm
+max heart rate   164 bpm   164 bpm
+ascent              31 m      30 m
+
+decoupling  2.3 %
+load        44
+
+$ jolteon splits examples/morning-run.fit
+split  distance  time      pace  avg hr  climb
+    1   1.00 km  5:07  5:07 /km     137  +12 m
+    2   1.00 km  4:50  4:50 /km     150   -6 m
+    3   1.00 km  4:50  4:50 /km     151   +0 m
+    4   1.00 km  4:46  4:46 /km     152   +6 m
+    5   1.00 km  4:34  4:34 /km     161  -12 m
+
+$ jolteon zones examples/morning-run.fit --max-hr 190
+zone    up to   time  share
+   1  114 bpm   0:29    2 %
+   2  133 bpm   1:20    6 %
+   3  152 bpm  14:23   60 %
+   4  171 bpm   7:55   33 %
+   5  190 bpm   0:00    0 %
+
+$ jolteon log examples/ --max-hr 190 --rest-hr 50
+week      starts      activities  distance   time  load
+2026-W45  2026-11-02           1   5.00 km  24:07    44
+
+as of 2026-11-08
+7-day load     44
+28-day load    44
+ratio        4.00
+```
+
+`best` prints the fastest 400 m, 1 km, mile, 5 km and longer, and the highest average heart rate
+over 1, 5 and 20 minutes. Athlete values can also live in a file of `key = value` lines (see
+[`docs/metrics.md`](docs/metrics.md#athlete-values)).
 
 ## Architecture
 

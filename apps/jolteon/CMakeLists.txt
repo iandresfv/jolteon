@@ -1,9 +1,14 @@
 find_package(CLI11 CONFIG REQUIRED)
 
 add_library(jolteon_cli STATIC
+    cli/cells.cpp
     cli/check.cpp
     cli/dump.cpp
+    cli/info.cpp
+    cli/laps.cpp
+    cli/load.cpp
     cli/named_value.cpp
+    cli/records.cpp
 )
 target_include_directories(jolteon_cli PUBLIC ${PROJECT_SOURCE_DIR}/apps)
 target_link_libraries(jolteon_cli

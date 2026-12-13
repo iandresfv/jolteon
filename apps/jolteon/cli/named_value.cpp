@@ -50,9 +50,12 @@ namespace jolteon::cli
             case profile::FieldKind::enumeration:
                 if(number >= 0)
                 {
-                    return std::string{
-                        profile::enum_name(info.enum_type, static_cast<std::uint64_t>(number))
-                            .value_or(std::format("{}", number))};
+                    const auto name =
+                        profile::enum_name(info.enum_type, static_cast<std::uint64_t>(number));
+                    if(name.has_value())
+                    {
+                        return std::string{*name};
+                    }
                 }
                 break;
             case profile::FieldKind::number:

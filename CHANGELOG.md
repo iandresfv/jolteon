@@ -3,6 +3,14 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+- Typed activities built from a file: samples in physical units, laps and sessions as the watch
+  recorded them, pauses from timer events, beat-to-beat intervals, the device, and a count of
+  every message.
+- `jolteon info FILE` prints the device, sport, start, sample coverage, the watch's totals and
+  the message counts; `jolteon laps FILE` prints one row per lap; `jolteon records FILE` prints
+  one row per sample, as a table or with `--format csv`.
+
 ### Changed
 - `jolteon dump` prints message and field names, values in physical units (metres, seconds,
   degrees, UTC times) and enumeration names. `--raw` keeps the numeric output. Device serial

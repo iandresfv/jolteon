@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <iostream>
 #include <print>
+#include <string>
 #include <vector>
 
 #include <CLI/CLI.hpp>
@@ -10,6 +11,9 @@
 #include "jolteon/cli/check.h"
 #include "jolteon/cli/dump.h"
 #include "jolteon/cli/exit_code.h"
+#include "jolteon/cli/info.h"
+#include "jolteon/cli/laps.h"
+#include "jolteon/cli/records.h"
 #include "jolteon/support/version.h"
 
 namespace
@@ -38,6 +42,24 @@ namespace
                        "Numbers and raw values instead of names and units");
         dump->add_flag("--show-serial", dump_options.show_serial, "Print device serial numbers");
 
+        std::filesystem::path info_path{};
+        jolteon::cli::InfoOptions info_options{};
+        auto * info = app.add_subcommand(
+            "info", "Print the device, sport, start, the watch's totals and message counts");
+        info->add_option("file", info_path, "FIT activity file")->required();
+        info->add_flag("--show-serial", info_options.show_serial, "Print the device serial number");
+
+        std::filesystem::path laps_path{};
+        auto * laps = app.add_subcommand("laps", "Print one row per lap, as the watch recorded it");
+        laps->add_option("file", laps_path, "FIT activity file")->required();
+
+        std::filesystem::path records_path{};
+        std::string records_format{"table"};
+        auto * records = app.add_subcommand("records", "Print one row per sample");
+        records->add_option("file", records_path, "FIT activity file")->required();
+        records->add_option("--format", records_format, "table or csv")
+            ->check(CLI::IsMember({"table", "csv"}));
+
         try
         {
             app.parse(argc, argv);
@@ -54,6 +76,20 @@ namespace
         if(dump->parsed())
         {
             return jolteon::cli::dump(dump_path, dump_options, std::cout, std::cerr);
+        }
+        if(info->parsed())
+        {
+            return jolteon::cli::info(info_path, info_options, std::cout, std::cerr);
+        }
+        if(laps->parsed())
+        {
+            return jolteon::cli::laps(laps_path, std::cout, std::cerr);
+        }
+        if(records->parsed())
+        {
+            const auto format = records_format == "csv" ? jolteon::cli::RecordFormat::csv
+                                                        : jolteon::cli::RecordFormat::table;
+            return jolteon::cli::records(records_path, format, std::cout, std::cerr);
         }
         std::print("{}", app.help());
         return jolteon::cli::exit_success;

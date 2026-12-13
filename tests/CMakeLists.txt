@@ -25,6 +25,7 @@ add_executable(jolteon_tests
     fit/value_test.cpp
     example_test.cpp
     fixtures_test.cpp
+    garmin/curl_http_client_test.cpp
     library/find_activities_test.cpp
     library/read_activity_test.cpp
     library/read_file_test.cpp
@@ -58,6 +59,7 @@ target_link_libraries(jolteon_tests PRIVATE
     jolteon_activity
     jolteon_cli
     jolteon_fit
+    jolteon_garmin
     jolteon_library
     jolteon_metrics
     jolteon_profile

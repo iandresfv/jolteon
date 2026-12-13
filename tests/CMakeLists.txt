@@ -16,6 +16,8 @@ add_executable(jolteon_tests
     profile/profile_test.cpp
     support/byte_reader_test.cpp
     support/crc16_test.cpp
+    support/fit_time_test.cpp
+    support/units_test.cpp
     support/fit_builder.cpp
     support/fixtures.cpp
     support/version_test.cpp

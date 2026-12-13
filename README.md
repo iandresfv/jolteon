@@ -46,7 +46,7 @@ corrupt. Nothing in it is trusted before it is checked, and nothing in it is thr
 | M1 — FIT decoder | Headers, definitions, every base type, both byte orders, compressed timestamps, CRC checks; `check` and `dump` | `v0.2.0` | Done |
 | M2 — Activities | Typed activities with samples, laps and pauses; `info`, `laps`, `records`; decoder compared with a reference implementation | `v0.3.0` | Done |
 | M3 — Training metrics | Splits, zones, best efforts, decoupling, load, weekly log; `summary`, `splits`, `zones`, `best`, `log` | `v0.4.0` | Done |
-| M4 — Garmin sync | `sync`: new activities from the Garmin Connect Personal API into a local folder | `v0.5.0` | Planned |
+| M4 — Garmin sync | `sync`: new activities from the Garmin Connect Personal API into a local folder | `v0.5.0` | Done |
 
 ## Try it
 
@@ -174,6 +174,22 @@ ratio        4.00
 `best` prints the fastest 400 m, 1 km, mile, 5 km and longer, and the highest average heart rate
 over 1, 5 and 20 minutes. Athlete values can also live in a file of `key = value` lines (see
 [`docs/metrics.md`](docs/metrics.md#athlete-values)).
+
+`sync` needs a Personal API key for one's own Garmin Connect account, in
+`GARMIN_PERSONAL_API_KEY` or in a file named with `--key-file` (`make dev-shell` passes `.env`
+into the container). A first run against an account with three activities, then a second one
+(identifiers made up):
+
+```console
+$ jolteon sync
+stored data/activities/2026/2026-11-08T070000Z_100000003.fit
+stored data/activities/2026/2026-11-06T063000Z_100000002.fit
+stored data/activities/2026/2026-11-04T064500Z_100000001.fit
+3 new, 0 already present, 0 rejected
+
+$ jolteon sync
+0 new, 3 already present, 0 rejected
+```
 
 ## Architecture
 

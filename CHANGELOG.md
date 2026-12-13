@@ -3,6 +3,8 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-13
+
 ### Added
 - `jolteon sync` fetches new activities from the Garmin Connect Personal API into a local
   folder (`--dir`, default `data/activities`), stored as `<year>/<start>Z_<id>.fit`. It is
@@ -98,7 +100,8 @@ All notable changes to this project are documented here. Format: [Keep a Changel
   is tracked. Every job runs inside the same toolchain image as local development.
 - Tagged versions publish their changelog section as a GitHub Release.
 
-[Unreleased]: https://github.com/iandresfv/jolteon/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/iandresfv/jolteon/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/iandresfv/jolteon/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/iandresfv/jolteon/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/iandresfv/jolteon/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/iandresfv/jolteon/compare/v0.1.0...v0.2.0

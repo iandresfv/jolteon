@@ -13,11 +13,13 @@ Checks: >
   -cppcoreguidelines-pro-bounds-constant-array-index,
   -modernize-use-trailing-return-type,
   -portability-avoid-pragma-once,
-  -readability-identifier-length
+  -readability-identifier-length,
+  -readability-redundant-member-init
 WarningsAsErrors: '*'
 HeaderFilterRegex: '/(src|apps|tests|fuzz)/'
 FormatStyle: none
 CheckOptions:
+  misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
   readability-identifier-naming.NamespaceCase: lower_case
   readability-identifier-naming.ClassCase: CamelCase
   readability-identifier-naming.StructCase: CamelCase

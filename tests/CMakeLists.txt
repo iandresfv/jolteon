@@ -18,6 +18,7 @@ add_executable(jolteon_tests
     fit/header_test.cpp
     fit/record_header_test.cpp
     fit/value_test.cpp
+    example_test.cpp
     fixtures_test.cpp
     library/read_file_test.cpp
     profile/profile_test.cpp
@@ -26,6 +27,7 @@ add_executable(jolteon_tests
     support/fit_time_test.cpp
     support/table_test.cpp
     support/units_test.cpp
+    support/example.cpp
     support/fit_builder.cpp
     support/fixtures.cpp
     support/version_test.cpp
@@ -33,6 +35,7 @@ add_executable(jolteon_tests
 target_include_directories(jolteon_tests PRIVATE ${PROJECT_SOURCE_DIR}/tests)
 target_compile_definitions(jolteon_tests PRIVATE
     JOLTEON_FIXTURES_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures"
+    JOLTEON_EXAMPLES_DIR="${PROJECT_SOURCE_DIR}/examples"
 )
 target_link_libraries(jolteon_tests PRIVATE
     jolteon_activity
@@ -45,6 +48,17 @@ target_link_libraries(jolteon_tests PRIVATE
     jolteon_warnings
 )
 gtest_discover_tests(jolteon_tests DISCOVERY_MODE PRE_TEST)
+
+add_executable(make_example
+    tools/make_example.cpp
+    support/example.cpp
+    support/fit_builder.cpp
+)
+target_include_directories(make_example PRIVATE ${PROJECT_SOURCE_DIR}/tests)
+target_link_libraries(make_example PRIVATE
+    jolteon_support
+    jolteon_warnings
+)
 
 add_executable(make_fixtures
     tools/make_fixtures.cpp

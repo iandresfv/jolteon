@@ -10,6 +10,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - `jolteon info FILE` prints the device, sport, start, sample coverage, the watch's totals and
   the message counts; `jolteon laps FILE` prints one row per lap; `jolteon records FILE` prints
   one row per sample, as a table or with `--format csv`.
+- `examples/morning-run.fit`, a synthetic 5 km run on made-up coordinates with five laps and a
+  pause, generated from a fixed seed by `make example`.
+- `make reference-check` compares the decoder's output with Garmin's reference decoder over a
+  folder of files; CI runs it over the fixtures.
 
 ### Changed
 - `jolteon dump` prints message and field names, values in physical units (metres, seconds,

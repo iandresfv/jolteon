@@ -21,6 +21,8 @@ add_executable(jolteon_tests
     example_test.cpp
     fixtures_test.cpp
     library/read_file_test.cpp
+    metrics/intervals_test.cpp
+    metrics/totals_test.cpp
     profile/profile_test.cpp
     support/byte_reader_test.cpp
     support/crc16_test.cpp
@@ -42,6 +44,7 @@ target_link_libraries(jolteon_tests PRIVATE
     jolteon_cli
     jolteon_fit
     jolteon_library
+    jolteon_metrics
     jolteon_profile
     jolteon_support
     GTest::gtest_main

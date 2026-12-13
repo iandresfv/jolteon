@@ -1,0 +1,9 @@
+add_library(jolteon_metrics STATIC
+    intervals.cpp
+    totals.cpp
+)
+target_include_directories(jolteon_metrics PUBLIC ${PROJECT_SOURCE_DIR}/src)
+target_link_libraries(jolteon_metrics
+    PUBLIC jolteon_activity jolteon_support
+    PRIVATE jolteon_warnings
+)

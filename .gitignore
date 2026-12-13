@@ -1,0 +1,39 @@
+# Internal working docs, never published
+/docs/design/
+/docs/notes/
+
+# Personal data and secrets, never published
+/data/
+.env
+.env.*
+*.zip
+*.fit
+!/tests/fixtures/**/*.fit
+!/examples/**/*.fit
+
+# Build trees and tool caches
+/build/
+/out/
+cmake-build-*/
+CMakeUserPresets.json
+/compile_commands.json
+.cache/
+.ccache/
+Testing/
+*.profraw
+*.profdata
+*.gcda
+*.gcno
+/coverage/
+
+# Python (reference decoder script)
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp

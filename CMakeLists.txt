@@ -8,6 +8,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
+option(JOLTEON_FUZZ "Link the fuzz targets with libFuzzer (Clang only)" OFF)
+
 find_program(CCACHE_PROGRAM ccache)
 if(CCACHE_PROGRAM)
     set(CMAKE_CXX_COMPILER_LAUNCHER ${CCACHE_PROGRAM})
@@ -33,3 +35,4 @@ enable_testing()
 add_subdirectory(src/jolteon)
 add_subdirectory(apps/jolteon)
 add_subdirectory(tests)
+add_subdirectory(fuzz)

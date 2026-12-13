@@ -2,10 +2,11 @@
 
 IMAGE ?= jolteon-dev:ubuntu-26.04
 DOCKER_RUN = docker run --rm --volume "$(CURDIR)":/work --workdir /work --env CCACHE_DIR=/work/.cache/ccache
+FUZZ_SECONDS ?= 60
 REQUIRED_TOOLS = cmake ninja ctest g++ clang++ clang-format clang-tidy
 CXX_SOURCES = git ls-files -z --cached --others --exclude-standard -- '*.h' '*.cpp'
 
-.PHONY: help tools configure build test fixtures fmt fmt-check purity lint asan hooks check clean dev-image dev-shell docker-check
+.PHONY: help tools configure build test fixtures fmt fmt-check purity lint asan fuzz hooks check clean dev-image dev-shell docker-check
 
 help: ## List every target
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-18s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -44,6 +45,13 @@ asan: tools ## Build and test with the address and undefined-behaviour sanitizer
 	cmake --preset asan
 	cmake --build --preset asan
 	ctest --preset asan
+
+fuzz: tools ## Run the decoder's fuzz target, seeded with the fixtures (FUZZ_SECONDS, default 60)
+	cmake --preset fuzz
+	cmake --build --preset fuzz --target decode_fuzz
+	mkdir -p build/fuzz/corpus build/fuzz/artifacts
+	cp tests/fixtures/*.fit build/fuzz/corpus/
+	./build/fuzz/fuzz/decode_fuzz -max_total_time=$(FUZZ_SECONDS) -artifact_prefix=build/fuzz/artifacts/ build/fuzz/corpus
 
 hooks: ## Install the git hooks
 	git config core.hooksPath .githooks

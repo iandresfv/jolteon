@@ -172,6 +172,7 @@ Versions follow [SemVer](https://semver.org/): `0.y.0` per milestone.
 | `make purity` | Check that the core includes only the standard library and the modules it may use |
 | `make lint` | Run clang-tidy |
 | `make asan` | Build and test with the address and undefined-behaviour sanitizers |
+| `make fuzz` | Run the decoder's fuzz target for `FUZZ_SECONDS` (default 60), seeded with the fixtures |
 | `make hooks` | Install the git hooks |
 
 A target is added to this table in the commit that adds it to the Makefile.

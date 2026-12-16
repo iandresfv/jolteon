@@ -116,7 +116,7 @@ jobs:
         run: |
           found="$(git ls-files \
             | grep -E '(\.(fit|FIT|zip|ZIP)$|^data/|(^|/)\.env($|\.))' \
-            | grep -v -E '^(tests/fixtures|examples)/.*\.(fit|zip)$' || true)"
+            | grep -v -E '^((tests/fixtures|examples)/.*\.(fit|zip)|\.env\.example)$' || true)"
           if [ -n "$found" ]; then
             echo "::error::Tracked files that must never be in the repository:"
             echo "$found"

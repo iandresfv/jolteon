@@ -6,7 +6,7 @@ staged=$(git diff --cached --name-only --diff-filter=ACMR)
 
 refused=$(printf '%s\n' "$staged" \
     | grep -E '(\.(fit|FIT|zip|ZIP)$|^data/|(^|/)\.env($|\.))' \
-    | grep -v -E '^(tests/fixtures|examples)/.*\.(fit|zip)$' || true)
+    | grep -v -E '^((tests/fixtures|examples)/.*\.(fit|zip)|\.env\.example)$' || true)
 if [ -n "$refused" ]; then
     echo "pre-commit: refusing personal data or secrets outside tests/fixtures/ and examples/:" >&2
     printf '  %s\n' $refused >&2

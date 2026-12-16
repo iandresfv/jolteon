@@ -9,7 +9,7 @@ format) byte by byte, builds a typed activity from them, computes training metri
 recorded samples, and can fetch new activities from the Garmin Connect Personal API into a
 local folder. One program, `jolteon`, with a subcommand per task.
 
-The README's status table says which of these exist today.
+`CHANGELOG.md` says what each version added.
 
 ## Ground rules
 
@@ -58,6 +58,7 @@ fuzz/           the decoder's fuzz target
 tools/          repository checks, the reference decoder's dump, the README's terminal images
 docker/         the reference toolchain image
 docs/adr/       decision records
+assets/         the README's images: devices, icons, and terminal output drawn by `make screenshots`
 ```
 
 A directory appears when its milestone lands. One CMake library per directory under

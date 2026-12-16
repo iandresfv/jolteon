@@ -1,14 +1,33 @@
 # jolteon
 
-A training-data tool in modern C++23. It decodes the activity files a sports watch writes, byte
-by byte, turns them into typed activities, and computes training metrics from the recorded
-samples: splits, time in heart rate zones, best efforts, training load.
+Decode what a sports watch recorded, down to the byte, and measure the training in it.
+
+A command-line tool in modern C++23. It reads the FIT files a watch writes with a decoder written
+from the byte level, turns them into typed activities, and computes training metrics from the
+recorded samples: splits, time in heart rate zones, best efforts, training load. New activities
+come straight from one's own Garmin Connect account.
+
+<p align="center">
+  <a href="https://github.com/iandresfv/jolteon/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/iandresfv/jolteon/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://en.cppreference.com/w/cpp/23"><img alt="C++23" src="https://img.shields.io/badge/C++-23-00599C?logo=cplusplus&logoColor=white"></a>
+  <a href="https://gcc.gnu.org/"><img alt="GCC 15.2" src="https://img.shields.io/badge/GCC-15.2-A42E2B?logo=gnu&logoColor=white"></a>
+  <a href="https://clang.llvm.org/"><img alt="Clang 21.1" src="https://img.shields.io/badge/Clang-21.1-262D3A?logo=llvm&logoColor=white"></a>
+  <a href="https://cmake.org/"><img alt="CMake 4.2" src="https://img.shields.io/badge/CMake-4.2-064F8C?logo=cmake&logoColor=white"></a>
+  <a href="https://google.github.io/googletest/"><img alt="GoogleTest 1.17" src="https://img.shields.io/badge/GoogleTest-1.17-4285F4?logo=google&logoColor=white"></a>
+  <a href="https://releases.ubuntu.com/26.04/"><img alt="Ubuntu 26.04" src="https://img.shields.io/badge/Ubuntu-26.04-E95420?logo=ubuntu&logoColor=white"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
+</p>
+
+<p align="center">
+  <img src="assets/terminal/summary.svg" alt="jolteon summary and jolteon splits on the example run: computed totals next to the watch's, then one row per kilometre" width="100%">
+</p>
 
 ## Contents
 
 - [Why](#why)
-- [Status](#status)
 - [Try it](#try-it)
+- [Your own activities](#your-own-activities)
+- [Devices](#devices)
 - [Architecture](#architecture)
 - [Commands](#commands)
 - [Metrics](#metrics)
@@ -35,147 +54,54 @@ shows that file as a finished dashboard. This project opens it:
 The file is treated as what it is: input written by a small device, possibly truncated, possibly
 corrupt. Nothing in it is trusted before it is checked, and nothing in it is thrown away.
 
-## Status
-
-| Milestone | Delivers | Version | State |
-|---|---|---|---|
-| M0 — Foundation | Toolchain image, build presets, formatter, static analysis, sanitizers, tests, CI | `v0.1.0` | Done |
-| M1 — FIT decoder | Headers, definitions, every base type, both byte orders, compressed timestamps, CRC checks; `check` and `dump` | `v0.2.0` | Done |
-| M2 — Activities | Typed activities with samples, laps and pauses; `info`, `laps`, `records`; decoder compared with a reference implementation | `v0.3.0` | Done |
-| M3 — Training metrics | Splits, zones, best efforts, decoupling, load, weekly log; `summary`, `splits`, `zones`, `best`, `log` | `v0.4.0` | Done |
-| M4 — Garmin sync | `sync`: new activities from the Garmin Connect Personal API into a local folder | `v0.5.0` | Done |
-
 ## Try it
 
-Inside the toolchain image (`make dev-image`, `make dev-shell`, then `make build` and
-`alias jolteon=./build/dev/apps/jolteon/jolteon`), on the synthetic example in `examples/`:
+The only requirement is Docker. The example is a synthetic 5 km run.
 
-```console
-$ jolteon info examples/morning-run.fit
-device        development, Synthetic Watch, product 1, software 12.34, serial hidden
-sport         running / street
-start         2026-11-08T07:00:00Z
-samples       1448 (heart rate 1448, position 1448, distance 1448, speed 1448, altitude 1448, cadence 1448, power 0)
-laps          5
-sessions      1
-pauses        1 (0:30 in total)
-beat-to-beat  0 intervals
+```sh
+make dev-image      # once: build the toolchain image
+make dev-shell      # open a shell inside it
+make build
+alias jolteon=./build/dev/apps/jolteon/jolteon
 
-watch totals
-  elapsed         24:37
-  timer           24:07
-  distance        5.00 km
-  avg pace        4:49 /km
-  avg heart rate  150 bpm
-  max heart rate  164 bpm
-  ascent          30 m
-  descent         30 m
-  calories        352 kcal
-
-messages
-  file_id (0)          1
-  sport (12)           1
-  session (18)         1
-  lap (19)             5
-  record (20)       1448
-  event (21)           4
-  device_info (23)     1
-  activity (34)        1
-
-$ jolteon laps examples/morning-run.fit
-lap  start  time  elapsed  distance      pace  avg hr  max hr  cadence  ascent  intensity  trigger
-  1   0:00  5:07     5:07   1.00 km  5:07 /km     137     151       85      12  active     distance
-  2   5:07  4:49     4:49   1.00 km  4:50 /km     150     152       86       3  active     distance
-  3   9:56  4:50     5:20   1.00 km  4:50 /km     151     154       87       6  active     distance
-  4  15:16  4:46     4:46   1.00 km  4:46 /km     152     155       88       9  active     distance
-  5  20:02  4:35     4:35   1.00 km  4:34 /km     161     164       89       0  active     session_end
+jolteon summary examples/morning-run.fit --max-hr 190 --rest-hr 50
 ```
 
-`dump` shows one message as the decoder sees it, with names and units, with `--raw` numbers, or
-as the canonical line that is compared with Garmin's reference decoder:
+The metrics are computed from the samples and printed next to what the watch itself recorded. A
+disagreement is shown, not hidden: in the example the computed ascent counts the altimeter's noise
+a little differently from the watch.
 
-```console
-$ jolteon dump examples/morning-run.fit --message 20 --limit 1
-file 1: header_size=14 protocol=2.0 profile=21.223 data_size=39691 messages=1462
-message 20 (record) local=4 offset=322
-  253 timestamp                 = 2026-11-08T07:00:00Z
-    0 position_lat              = 1.0000000 deg
-    1 position_long             = -30.0000000 deg
-    5 distance                  = 0 m
-   73 enhanced_speed            = 3.24 m/s
-   78 enhanced_altitude         = 20 m
-    3 heart_rate                = 106 bpm
-    4 cadence                   = 84 rpm
+`dump` shows a message as the decoder sees it, with names and units, or as the canonical line that
+is compared with Garmin's reference decoder. A damaged file is reported with the byte where it
+stops making sense:
 
-$ jolteon dump examples/morning-run.fit --message 20 --limit 1 --canonical
-message 20 | 0=11930465 | 1=-357913941 | 3=106 | 4=84 | 5=0 | 73=3240 | 78=2600 | 253=1163055600
+<p align="center">
+  <img src="assets/terminal/decoder.svg" alt="jolteon dump printing one record with names and units and as a canonical line, then jolteon check reporting a truncated file at byte 2000" width="100%">
+</p>
 
-$ tools/reference_check.sh build/dev/apps/jolteon/jolteon /opt/reference/bin/python examples/morning-run.fit
-examples/morning-run.fit: agrees on 1462 messages
-```
+Zones, best efforts and the weekly log:
 
-A damaged file is reported with the byte where it stops making sense:
+<p align="center">
+  <img src="assets/terminal/training.svg" alt="jolteon zones, jolteon best and jolteon log on the example run" width="100%">
+</p>
 
-```console
-$ head -c 2000 examples/morning-run.fit > build/truncated.fit
-$ jolteon check build/truncated.fit
-build/truncated.fit: truncated_data at byte 2000: the input ends before the data section and file CRC the header declares
-```
+Athlete values can also live in a file of `key = value` lines (see
+[`docs/metrics.md`](docs/metrics.md#athlete-values)). Every image here is the program's real
+output, drawn by `make screenshots`.
 
-`records` prints one row per sample, as a table or as CSV for other tools.
+## Your own activities
 
-The metrics are computed from the samples and printed next to what the watch itself recorded.
-A disagreement is shown, not hidden: here the computed ascent counts the altimeter's noise a
-little differently from the watch.
+`jolteon sync` downloads the activities of one's own Garmin Connect account. It needs a Personal
+API key:
 
-```console
-$ jolteon summary examples/morning-run.fit --max-hr 190 --rest-hr 50
-                computed     watch
-distance         5.00 km   5.00 km
-time               24:07     24:07
-elapsed            24:37     24:37
-pace            4:49 /km  4:49 /km
-avg heart rate   150 bpm   150 bpm
-max heart rate   164 bpm   164 bpm
-ascent              31 m      30 m
-
-decoupling  2.3 %
-load        44
-
-$ jolteon splits examples/morning-run.fit
-split  distance  time      pace  avg hr  climb
-    1   1.00 km  5:07  5:07 /km     137  +12 m
-    2   1.00 km  4:50  4:50 /km     150   -6 m
-    3   1.00 km  4:50  4:50 /km     151   +0 m
-    4   1.00 km  4:46  4:46 /km     152   +6 m
-    5   1.00 km  4:34  4:34 /km     161  -12 m
-
-$ jolteon zones examples/morning-run.fit --max-hr 190
-zone    up to   time  share
-   1  114 bpm   0:29    2 %
-   2  133 bpm   1:20    6 %
-   3  152 bpm  14:23   60 %
-   4  171 bpm   7:55   33 %
-   5  190 bpm   0:00    0 %
-
-$ jolteon log examples/ --max-hr 190 --rest-hr 50
-week      starts      activities  distance   time  load
-2026-W45  2026-11-02           1   5.00 km  24:07    44
-
-as of 2026-11-08
-7-day load     44
-28-day load    44
-ratio        4.00
-```
-
-`best` prints the fastest 400 m, 1 km, mile, 5 km and longer, and the highest average heart rate
-over 1, 5 and 20 minutes. Athlete values can also live in a file of `key = value` lines (see
-[`docs/metrics.md`](docs/metrics.md#athlete-values)).
-
-`sync` needs a Personal API key for one's own Garmin Connect account, in
-`GARMIN_PERSONAL_API_KEY` or in a file named with `--key-file` (`make dev-shell` passes `.env`
-into the container). A first run against an account with three activities, then a second one
-(identifiers made up):
+1. Signed in to Garmin Connect on the web, open the
+   [Personal API Key page](https://connect.garmin.com/app/settings/personalApiToken).
+2. Select **Create Key**, accept the terms, choose when it expires and select **Create**.
+3. Copy the key. Garmin shows it only once.
+4. Run `cp .env.example .env` and paste the key after `GARMIN_PERSONAL_API_KEY=`. Git ignores
+   `.env`.
+5. Open `make dev-shell` again, which passes the key to the container, set the alias and run
+   `jolteon sync`.
 
 ```console
 $ jolteon sync
@@ -183,10 +109,24 @@ stored data/activities/2026/2026-11-08T070000Z_100000003.fit
 stored data/activities/2026/2026-11-06T063000Z_100000002.fit
 stored data/activities/2026/2026-11-04T064500Z_100000001.fit
 3 new, 0 already present, 0 rejected
-
-$ jolteon sync
-0 new, 3 already present, 0 rejected
 ```
+
+The identifiers above are made up. A second run downloads nothing, and `--limit`, `--since` and
+`--full` control how far back it goes. A file exported by hand from Garmin Connect works too: put
+it anywhere under `data/activities/`.
+
+## Devices
+
+The personal activities behind this project were recorded with these three devices:
+
+| | Device | Role | Firmware |
+|:---:|---|---|---|
+| <img src="assets/devices/marq-athlete-gen-2-carbon.webp" alt="MARQ Athlete (Gen 2) Carbon Edition" width="110"> | **MARQ Athlete (Gen 2)**<br/>Carbon Edition | Main watch | 28.08 |
+| <img src="assets/devices/fenix-7x-sapphire-solar.webp" alt="fēnix 7X Sapphire Solar" width="110"> | **fēnix 7X**<br/>Sapphire Solar | Second watch | 17.28 |
+| <img src="assets/devices/hrm-pro-plus.png" alt="HRM-Pro Plus" width="110"> | **HRM-Pro Plus** | Chest strap: heart rate and running dynamics | 8.90 |
+
+On real recordings the decoder gives exactly the same messages as Garmin's own. The recordings stay
+private; `make reference-check DIR=…` runs the same comparison over any folder of activities.
 
 ## Architecture
 
@@ -315,19 +255,19 @@ sequenceDiagram
 
 ## Commands
 
-| Command | What it prints | Milestone |
-|---|---|---|
-| `jolteon check FILE...` | Whether each file is valid, or the error and its byte offset | M1 |
-| `jolteon dump FILE` | Every message and field in the file | M1 |
-| `jolteon info FILE` | Device, sport, start time, the watch's own totals, message counts | M2 |
-| `jolteon laps FILE` | One row per lap | M2 |
-| `jolteon records FILE --format csv` | One row per recorded sample | M2 |
-| `jolteon summary FILE` | Computed totals next to the watch's | M3 |
-| `jolteon splits FILE` | Pace and heart rate per kilometre | M3 |
-| `jolteon zones FILE` | Time in each heart rate zone | M3 |
-| `jolteon best FILE` | Fastest 400 m, 1 km, 5 km and longer; peak averages | M3 |
-| `jolteon log DIR` | A weekly training log over a folder of activities | M3 |
-| `jolteon sync` | New activities fetched into the local folder | M4 |
+| Command | What it does |
+|---|---|
+| `jolteon check FILE...` | Whether each file is valid, or the error and its byte offset |
+| `jolteon dump FILE` | Every message and field in the file |
+| `jolteon info FILE` | Device, sport, start time, the watch's own totals, message counts |
+| `jolteon laps FILE` | One row per lap |
+| `jolteon records FILE --format csv` | One row per recorded sample |
+| `jolteon summary FILE` | Computed totals next to the watch's |
+| `jolteon splits FILE` | Pace and heart rate per kilometre |
+| `jolteon zones FILE` | Time in each heart rate zone |
+| `jolteon best FILE` | Fastest 400 m, 1 km, 5 km and longer; peak averages |
+| `jolteon log DIR` | A weekly training log over a folder of activities |
+| `jolteon sync` | New activities fetched into the local folder |
 
 ## Metrics
 
@@ -367,16 +307,18 @@ and the cost.
 
 ## Tech stack
 
-| Area | Technology | Role |
-|---|---|---|
-| Language | C++23 | Everything |
-| Compilers | GCC 15, Clang 21 | Both must build every change |
-| Build | CMake presets, Ninja, Make | One preset per build flavour; `make` is the command surface |
-| Tests | GoogleTest | Unit tests; inputs built in the test |
-| Analysis | clang-format, clang-tidy, ASan, UBSan, libFuzzer | The gate |
-| Command line | CLI11 | Subcommands and options |
-| Network | libcurl, nlohmann/json, libzip | Inside the `garmin` module only |
-| CI | GitHub Actions | The same gate, in the same image |
+| | Technology | Role |
+|:---:|---|---|
+| <img src="assets/icons/cplusplus.svg" alt="" width="18"> | C++23 | Everything |
+| <img src="assets/icons/gnu.svg" alt="" width="18"> | [GCC 15.2](https://gcc.gnu.org/) + [Clang 21.1](https://clang.llvm.org/) | Both must build every change, warnings as errors |
+| <img src="assets/icons/cmake.svg" alt="" width="18"> | [CMake 4.2](https://cmake.org/) + [Ninja 1.13](https://ninja-build.org/) | One preset per build flavour, behind a `Makefile` |
+| <img src="assets/icons/google.svg" alt="" width="18"> | [GoogleTest 1.17](https://google.github.io/googletest/) | Unit tests; inputs built in the test |
+| <img src="assets/icons/llvm.svg" alt="" width="18"> | [clang-format, clang-tidy](https://clang.llvm.org/extra/clang-tidy/) + [libFuzzer](https://llvm.org/docs/LibFuzzer.html) | Formatting, static analysis, fuzzing of the decoder |
+| <img src="assets/icons/default.svg" alt="" width="18"> | [ASan, UBSan](https://clang.llvm.org/docs/AddressSanitizer.html) + [Valgrind 3.26](https://valgrind.org/) | Memory errors and undefined behaviour |
+| <img src="assets/icons/default.svg" alt="" width="18"> | [CLI11 2.6](https://github.com/CLIUtils/CLI11) | Subcommands and options |
+| <img src="assets/icons/curl.svg" alt="" width="18"> | [libcurl 8.18](https://curl.se/libcurl/) + [nlohmann/json 3.11](https://github.com/nlohmann/json) + [libzip 1.11](https://libzip.org/) | The Garmin Connect client; nothing else includes them |
+| <img src="assets/icons/docker.svg" alt="" width="18"> | [Docker](https://www.docker.com/), on Ubuntu 26.04 | One toolchain image, locally and in CI |
+| <img src="assets/icons/githubactions.svg" alt="" width="18"> | [GitHub Actions](https://github.com/features/actions) | The same gate on every change |
 
 ## Building and testing
 
@@ -398,7 +340,7 @@ make help           # every other target
 ## Engineering practices
 
 - [Conventional Commits](https://www.conventionalcommits.org); every commit on `main` passes the gate on its own.
-- One pull request per milestone, merged by rebase so history stays linear.
+- Small commits, one logical change each, on a linear history.
 - [SemVer](https://semver.org/) tags and a hand-written [changelog](CHANGELOG.md); each tag publishes a GitHub Release.
 - Decisions are recorded in [`docs/adr/`](docs/adr/README.md).
 - [`AGENTS.md`](AGENTS.md) holds the conventions, the invariants and the commands.
@@ -422,7 +364,8 @@ example folders. The API key is read from the environment or a file and never wr
 
 FIT is a protocol by Garmin. This project is not affiliated with or endorsed by Garmin, and
 contains no code or files from Garmin's SDK. The name is borrowed from a Pokémon; this project is
-not affiliated with Nintendo, Creatures, GAME FREAK or The Pokémon Company.
+not affiliated with Nintendo, Creatures, GAME FREAK or The Pokémon Company. Device images belong to
+Garmin.
 
 ## License
 

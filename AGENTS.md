@@ -55,7 +55,7 @@ apps/jolteon/  the command line: main.cpp, and one function per command in cli/
 tests/          unit tests mirroring src/jolteon/ and apps/jolteon/cli/, the FIT builder, fixtures
 examples/       one synthetic activity and the commands that read it
 fuzz/           the decoder's fuzz target
-tools/          repository checks and the script that asks the reference decoder for a dump
+tools/          repository checks, the reference decoder's dump, the README's terminal images
 docker/         the reference toolchain image
 docs/adr/       decision records
 ```
@@ -175,6 +175,7 @@ Versions follow [SemVer](https://semver.org/): `0.y.0` per milestone.
 | `make build` / `make test` | Build and test the default preset |
 | `make fixtures` | Regenerate the synthetic FIT files under `tests/fixtures/` |
 | `make example` | Regenerate the synthetic example activity `examples/morning-run.fit` |
+| `make screenshots` | Regenerate the README's terminal images from the program's output |
 | `make fmt` | Apply clang-format |
 | `make fmt-check` | Check the formatting without changing a file |
 | `make purity` | Check that the core includes only the standard library and the modules it may use |

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="846" height="448" viewBox="0 0 846 448" role="img">
+<style>text{font:14px ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#c9d1d9}.command{fill:#ffffff;font-weight:600}.prompt{fill:#f2cc60}</style>
+<rect x="0.5" y="0.5" width="845" height="447" rx="10" fill="#0d1117" stroke="#30363d"/>
+<circle cx="22" cy="20" r="6" fill="#ff5f57"/>
+<circle cx="42" cy="20" r="6" fill="#febc2e"/>
+<circle cx="62" cy="20" r="6" fill="#28c840"/>
+<text class="command" x="20" y="62" textLength="520.8" xml:space="preserve"><tspan class="prompt">$</tspan> jolteon dump examples/morning-run.fit --message 20 --limit 1</text>
+<text class="output" x="20" y="82" textLength="672.0" xml:space="preserve">file 1: header_size=14 protocol=2.0 profile=21.223 data_size=39691 messages=1462</text>
+<text class="output" x="20" y="102" textLength="319.2" xml:space="preserve">message 20 (record) local=4 offset=322</text>
+<text class="output" x="20" y="122" textLength="453.6" xml:space="preserve">  253 timestamp                 = 2026-11-08T07:00:00Z</text>
+<text class="output" x="20" y="142" textLength="394.8" xml:space="preserve">    0 position_lat              = 1.0000000 deg</text>
+<text class="output" x="20" y="162" textLength="411.6" xml:space="preserve">    1 position_long             = -30.0000000 deg</text>
+<text class="output" x="20" y="182" textLength="310.8" xml:space="preserve">    5 distance                  = 0 m</text>
+<text class="output" x="20" y="202" textLength="352.8" xml:space="preserve">   73 enhanced_speed            = 3.24 m/s</text>
+<text class="output" x="20" y="222" textLength="319.2" xml:space="preserve">   78 enhanced_altitude         = 20 m</text>
+<text class="output" x="20" y="242" textLength="344.4" xml:space="preserve">    3 heart_rate                = 106 bpm</text>
+<text class="output" x="20" y="262" textLength="336.0" xml:space="preserve">    4 cadence                   = 84 rpm</text>
+<text class="command" x="20" y="302" textLength="621.6" xml:space="preserve"><tspan class="prompt">$</tspan> jolteon dump examples/morning-run.fit --message 20 --limit 1 --canonical</text>
+<text class="output" x="20" y="322" textLength="806.4" xml:space="preserve">message 20 | 0=11930465 | 1=-357913941 | 3=106 | 4=84 | 5=0 | 73=3240 | 78=2600 | 253=1163055600</text>
+<text class="command" x="20" y="362" textLength="512.4" xml:space="preserve"><tspan class="prompt">$</tspan> head -c 2000 examples/morning-run.fit &gt; build/truncated.fit</text>
+<text class="command" x="20" y="382" textLength="294.0" xml:space="preserve"><tspan class="prompt">$</tspan> jolteon check build/truncated.fit</text>
+<text class="output" x="20" y="402" textLength="772.8" xml:space="preserve">build/truncated.fit: truncated_data at byte 2000: the input ends before the data section and</text>
+<text class="output" x="20" y="422" textLength="235.2" xml:space="preserve">file CRC the header declares</text>
+</svg>
